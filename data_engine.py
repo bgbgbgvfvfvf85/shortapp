@@ -1,5 +1,5 @@
 # ==============================================================================
-# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v12.6)
+# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.2 終極收尾版)
 # 請確認 GitHub 網頁頂端的檔名是 data_engine.py 再貼上！切勿貼到 stock_arsenal_v1.py！
 # ==============================================================================
 import os, re, io, csv, json, math, time, base64, urllib.parse, urllib3, requests
@@ -40,7 +40,7 @@ DEFAULT_SECTOR_STOCKS_MAP = {
     "10. ASIC矽智財與IC設計": [["3661", "世芯-KY", "TWSE"], ["3443", "創意", "TWSE"], ["2454", "聯發科", "TWSE"], ["3529", "力旺", "TPEX"], ["6643", "M31", "TPEX"], ["5274", "信驊", "TPEX"], ["3035", "智原", "TWSE"]],
     "11. 800VDC電源與BBU備援電池": [["2308", "台達電", "TWSE"], ["2301", "光寶科", "TWSE"], ["6781", "AES-KY", "TWSE"], ["3211", "順達", "TPEX"], ["4931", "新盛力", "TPEX"], ["6558", "興能高", "TWSE"]],
     "12. TLVR電感與被動元件": [["2327", "國巨", "TWSE"], ["2492", "華新科", "TWSE"], ["3357", "臺慶科", "TPEX"], ["2375", "凱美", "TWSE"], ["3026", "禾伸堂", "TWSE"]],
-    "13.記憶體與控制IC": [["2408", "南亞科", "TWSE"], ["2344", "華邦電", "TWSE"], ["8299", "群聯", "TPEX"], ["3260", "威剛", "TPEX"], ["4967", "十銓", "TWSE"], ["3006", "晶豪科", "TWSE"]],
+    "13. 記憶體與控制IC": [["2408", "南亞科", "TWSE"], ["2344", "華邦電", "TWSE"], ["8299", "群聯", "TPEX"], ["3260", "威剛", "TPEX"], ["4967", "十銓", "TWSE"], ["3006", "晶豪科", "TWSE"]],
     "14. 石英元件與高速傳輸": [["3042", "晶技", "TWSE"], ["2484", "希華", "TWSE"], ["3221", "台嘉碩", "TPEX"], ["4966", "譜瑞-KY", "TPEX"], ["5269", "祥碩", "TWSE"]],
     "15. 重電電網與綠能儲能": [["1519", "華城", "TWSE"], ["1513", "中興電", "TWSE"], ["1503", "士電", "TWSE"], ["1514", "亞力", "TWSE"], ["1504", "東元", "TWSE"], ["2371", "大同", "TWSE"]],
     "16. 貨櫃航運與塑化原物料": [["2603", "長榮", "TWSE"], ["2609", "陽明", "TWSE"], ["2615", "萬海", "TWSE"], ["1303", "南亞", "TWSE"], ["1101", "台泥", "TWSE"], ["2002", "中鋼", "TWSE"]]
@@ -80,7 +80,6 @@ def md_bold_to_html(txt):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", str(txt)).replace("\n", "<br>")
 
 def clean_ai_markdown_text(raw_txt):
-    """將 Gemini 輸出的超大 # 標題轉為乾淨粗體，並清除斷尾殘留的孤立 ** 符號"""
     txt = str(raw_txt).replace("`", "**")
     txt = re.sub(r"(?m)^#{1,4}\s*(.+)$", r"📌 **\1**", txt)
     txt = re.sub(r"\*\*\s*$", "", txt.strip())
@@ -156,26 +155,25 @@ def _discover_available_flash_models(clean_k):
     found.sort(reverse=True)
     return found
 
-def call_gemini_generate_content(prompt_text, api_key, timeout_sec=18):
-    """
-    【v12.6 防斷尾升級】強制設定 maxOutputTokens=2500，確保即使模型啟動內部思考 (Thinking)，也有充足配額完整輸出全文！
-    """
-    clean_k = str(api_key).strip()
-    if not clean_k: return "", "未填寫 Gemini API Key"
-    payload = {
-        "contents": [{"parts": [{"text": prompt_text}]}],
-        "generationConfig": {"maxOutputTokens": 2500, "temperature": 0.3}
-    }
-
+def _get_flash_candidate_models(clean_k):
     default_candidates = ["gemini-3.0-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
     dynamic_flash = _discover_available_flash_models(clean_k)
     candidate_models = []
     for m in (default_candidates + dynamic_flash):
         if m not in candidate_models:
             candidate_models.append(m)
+    return candidate_models[:5]
 
+def call_gemini_generate_content(prompt_text, api_key, timeout_sec=18):
+    clean_k = str(api_key).strip()
+    if not clean_k: return "", "未填寫 Gemini API Key"
+    payload = {
+        "contents": [{"parts": [{"text": prompt_text}]}],
+        "generationConfig": {"maxOutputTokens": 2500, "temperature": 0.3}
+    }
+    candidate_models = _get_flash_candidate_models(clean_k)
     err_detail = ""
-    for model_name in candidate_models[:5]:
+    for model_name in candidate_models:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={urllib.parse.quote(clean_k)}"
             r = GLOBAL_HTTP_SESSION.post(url, json=payload, timeout=timeout_sec, verify=False)
@@ -706,11 +704,11 @@ def build_smart_diagnostic_reasons(code, name, tech, chip, margin_info, fund_inf
         reasons.append(f"**① 均線多頭助漲**：現價（**{c}元**）站穩五日線（**{ma5}元**）與 20MA 月線均價（**{ma20}元**）之上，技術面具備支撐。")
 
     if is_etf and any(w in name for w in ["中國", "陸", "滬", "深", "恒生", "港", "美債", "日", "越"]):
-        reasons.append(f"**② 海外標的指數與匯率連動（關鍵主因）**：**{code} {name}** 屬於追蹤海外資產之 ETF（近1日 **{chg_1d:+.2f}%** ／ 近5日 **{chg_5d:+.2f}%**），走勢直接受其追蹤之海外成分股指數（如陸港股 5G/通信板塊或海外債市）回檔拖累，與台股加權指數脫鉤（5日對抗台股 Alpha 為 **{alpha_5d:+.2f}%**）。")
+        reasons.append(f"**② 海外標的指數與匯率連動（關鍵主因）**：**{code} {name}** 屬於追蹤海外資產之 ETF（近1日 **{chg_1d:+.2f}%** ／ 近5日 **{chg_5d:+.2f}%**），走勢直接受其追蹤之海外成分股指數（如陸港股 5G/通信板塊或海外債市）回檔拖累，與台股加權指數脫鉤（近5日表現比台股弱 **{alpha_5d:+.2f}%**）。")
     elif alpha_1d < -0.5 or alpha_5d < -1.5:
-        reasons.append(f"**② 資金排擠效應（落後大盤 Alpha）**：近 1 日相對大盤強弱 Alpha 為 **{alpha_1d:+.2f}%**（近 5 日 Alpha **{alpha_5d:+.2f}%**），代表市場主力資金目前未駐足於此，表現明顯落後大盤。")
+        reasons.append(f"**② 資金排擠效應（落後大盤）**：近 1 日比大盤弱 **{alpha_1d:+.2f}%**（近 5 日相對大盤 **{alpha_5d:+.2f}%**），代表市場主力資金目前未駐足於此，表現明顯落後大盤。")
     else:
-        reasons.append(f"**② 相對大盤抗跌領漲**：近 1 日對抗大盤 Alpha 為 **{alpha_1d:+.2f}%**（近 5 日 **{alpha_5d:+.2f}%**），資金強度優於大盤均值。")
+        reasons.append(f"**② 相對大盤抗跌領漲**：近 1 日比大盤強 **{alpha_1d:+.2f}%**（近 5 日相對大盤 **{alpha_5d:+.2f}%**），資金強度優於大盤均值。")
 
     if tot_5d < 0 and m_chg_5d > 0:
         reasons.append(f"**③ 籌碼結構惡化（法人提款、散戶融資接刀）**：近 5 日三大法人合計賣超 **{tot_5d:+,} 張**（外資 **{f_5d:+,}**、投信 **{t_5d:+,}**，佔成交量 **{eval_res['inst_vol_ratio']:+.1f}%**），但近 5 日散戶融資卻逆勢增加 **{m_chg_5d:+,} 張**，籌碼凌亂導致上檔賣壓沉重。")
@@ -772,12 +770,13 @@ def evaluate_three_pillars(tech, chip, bull_c="#FF6B6B", bear_c="#2ECC71", warn_
     mkt_1d_pct = round((taiex_info["chg"] / max(1.0, taiex_info["close"] - taiex_info["chg"])) * 100.0, 2) if (taiex_info and taiex_info.get("ok")) else 0.0
     mkt_5d_pct = taiex_info.get("chg_5d_pct", 0.0) if (taiex_info and taiex_info.get("ok")) else 0.0
     alpha_1d, alpha_5d = round(chg_1d - mkt_1d_pct, 2), round(chg_5d - mkt_5d_pct, 2)
+    alpha_1d_txt = f"比大盤強 {alpha_1d:+.2f}%" if alpha_1d >= 0 else f"比大盤弱 {alpha_1d:+.2f}%"
 
     breakdown = []
     s_alpha = max(0, min(10, int(round(5.0 + alpha_1d * 1.2 + alpha_5d * 0.5))))
     s_ma = (4 if c >= ma5 else 0) + (6 if c >= ma20 else 0) + (2 if c >= ma60 else 0) + (3 if c >= ded else 0)
     d1_score = s_alpha + s_ma
-    breakdown.append(("🛡️ 1. 相對大盤強弱(Alpha) & 日K均線", f"{d1_score} / 25 分", f"對抗大盤 Alpha：單日{alpha_1d:+.2f}% / 5日{alpha_5d:+.2f}% (+{s_alpha}分)｜均線5/20/60MA與扣抵 (+{s_ma}分)"))
+    breakdown.append(("🛡️ 1. 相對大盤強弱(個股減大盤) & 日K均線", f"{d1_score} / 25 分", f"相對大盤：單日{alpha_1d:+.2f}% / 5日{alpha_5d:+.2f}% (+{s_alpha}分)｜均線5/20/60MA與扣抵 (+{s_ma}分)"))
 
     s_60m = ((5 if tech_60m["close"] >= tech_60m["ma20"] else 0) + (3 if tech_60m["K"] >= tech_60m["D"] else 0)) if (tech_60m and tech_60m.get("ok")) else 4
     s_5m = ((4 if tech_5m["close"] >= tech_5m["ma20"] else 0) + (3 if tech_5m["K"] >= tech_5m["D"] else 0)) if (tech_5m and tech_5m.get("ok")) else 3
@@ -830,15 +829,15 @@ def evaluate_three_pillars(tech, chip, bull_c="#FF6B6B", bear_c="#2ECC71", warn_
     mg_dir = f"且5日融資減少 {abs(m_chg_5d):,} 張（籌碼流向安定）" if m_chg_5d < 0 else (f"惟5日融資增加 {m_chg_5d:,} 張（留意散戶浮額）" if m_chg_5d > 0 else "")
 
     if total >= 70:
-        verdict, v_color = "🔥 機構級多方強勢共振（跑贏大盤 Alpha ＋ 均線助漲 ＋ 籌碼優勢）", bull_c
+        verdict, v_color = "🔥 機構級多方強勢共振（強於大盤 ＋ 均線助漲 ＋ 籌碼優勢）", bull_c
         v_desc = (
-            f"📌 **【看懂指標意義】**：目前現價（{c}元）站上 20MA 月線均價（{ma20}元）且強於大盤（單日Alpha {alpha_1d:+.2f}%），{chip_dir}{mg_dir}。{rev_warn_str}\n"
+            f"📌 **【看懂指標意義】**：目前現價（{c}元）站上 20MA 月線均價（{ma20}元）且今日{alpha_1d_txt}，{chip_dir}{mg_dir}。{rev_warn_str}\n"
             f"🎯 **【後續動作與關鍵價位】**：大方向屬多頭順風，切忌在急拉衝高至 **NH常態壓力（{cdp_v['NH']}元）～ AH極端突破（{cdp_v['AH']}元）** 時追高；實戰上宜等待盤中 5分K 拉回測試 **NL常態支撐（{cdp_v['NL']}元）** 或 5分K 20MA 不破時順勢切入。"
         )
     elif total >= 50:
         verdict, v_color = "📈 偏多震盪輪動（波段結構偏多，短線留意分K支撐與籌碼續航）", bull_c
         v_desc = (
-            f"📌 **【看懂指標意義】**：目前現價（{c}元）中長線結構維持偏多（20MA 月線均價 {ma20}元、單日Alpha {alpha_1d:+.2f}%），{chip_dir}{mg_dir}。{rev_warn_str}\n"
+            f"📌 **【看懂指標意義】**：目前現價（{c}元）中長線結構維持偏多（20MA 月線均價 {ma20}元、今日{alpha_1d_txt}），{chip_dir}{mg_dir}。{rev_warn_str}\n"
             f"🎯 **【後續動作與關鍵價位】**：屬偏多但短線有震盪洗盤需求，建議盯緊 60分K 與 5分K 是否同步守穩均線。下檔防守點看 **NL常態支撐（{cdp_v['NL']}元）** 與 **AL極端破底（{cdp_v['AL']}元）**，上檔過 **NH壓力（{cdp_v['NH']}元）** 需有量能配合。"
         )
     elif total >= 35:
@@ -850,7 +849,7 @@ def evaluate_three_pillars(tech, chip, bull_c="#FF6B6B", bear_c="#2ECC71", warn_
     else:
         verdict, v_color = "❄️ 空方壓制修正警戒（均線反壓 ＋ 籌碼調節，留意超跌低九轉折）", bear_c
         v_desc = (
-            f"📌 **【看懂指標意義】**：目前現價（{c}元）受制於 20MA 月線均價（{ma20}元）反壓（月線負乖離 {bias20:+.2f}%、單日Alpha {alpha_1d:+.2f}%），{chip_dir}{mg_dir}，短線賣壓沉重。{rev_warn_str}\n"
+            f"📌 **【看懂指標意義】**：目前現價（{c}元）受制於 20MA 月線均價（{ma20}元）反壓（月線負乖離 {bias20:+.2f}%、今日{alpha_1d_txt}），{chip_dir}{mg_dir}，短線賣壓沉重。{rev_warn_str}\n"
             f"🎯 **【後續動作與關鍵價位】**：{'若為主題/存股型 ETF，可觀察追蹤標的止穩且日K/60分K出現『▲低9』觸及布林下軌時再分批布局；' if is_etf else '在尚未帶量站回 60分K 20MA 與日K五日線前，切勿盲目摸底接刀！'}盤中反彈壓力看 **NH（{cdp_v['NH']}元）～ AH（{cdp_v['AH']}元）**；下檔支撐觀察 **NL（{cdp_v['NL']}元）** 與 **AL（{cdp_v['AL']}元）**。"
         )
 
@@ -939,7 +938,7 @@ def evaluate_taiex_market_score(taiex, cfg, breadth_fg, macro_info=None, bull_c=
     chip_meaning = f"三大法人現貨合計 {sp_tot:+.1f} 億（外資期貨未平倉 {foi:,} 口，單日 {foi_chg:+,} 口），上市櫃上漲家數佔比 {up_ratio}%"
     if total >= 70:
         light, clr = "🟢 綠燈｜多頭強勢順風（匯率熱錢流入＋均線助漲＋法人推升）", bull_c
-        summary_action = f"📌 **【大盤總結論與實戰意義】**：最新指數 **{c:,} 點**（昨日收盤 {prev_c:,} 點，今日 {chg:+} 點），穩健站上 **20MA 月線均價（{ma20:,}點）** 且 {fx_meaning}，{chip_meaning}，市場賺錢效應極佳！\n🎯 **【後續動作提醒】**：順風盤可積極從下方主流族群挑選跑贏大盤（正Alpha）的領頭羊操作；明日大盤支撐看 **NL（{mkt_cdp['NL']:,}點）**，壓力看 **NH（{mkt_cdp['NH']:,}點）** 與 **AH（{mkt_cdp['AH']:,}點）**。"
+        summary_action = f"📌 **【大盤總結論與實戰意義】**：最新指數 **{c:,} 點**（昨日收盤 {prev_c:,} 點，今日 {chg:+} 點），穩健站上 **20MA 月線均價（{ma20:,}點）** 且 {fx_meaning}，{chip_meaning}，市場賺錢效應極佳！\n🎯 **【後續動作提醒】**：順風盤可積極從下方主流族群挑選強於大盤的領頭羊操作；明日大盤支撐看 **NL（{mkt_cdp['NL']:,}點）**，壓力看 **NH（{mkt_cdp['NH']:,}點）** 與 **AH（{mkt_cdp['AH']:,}點）**。"
         ct, cb = "🔥 大盤處於多方強勢順風區！想掌握今日領漲主流股的切入位階嗎？", "💬 點此私訊您的專屬營業員：索取【今日主流強勢股深度籌碼清單】"
     elif total >= 50:
         light, clr = "🟢 偏多綠黃燈｜多方控盤輪動（守穩支撐，主流族群輪動表現）", bull_c
@@ -1192,10 +1191,20 @@ def fetch_stock_news(code, name):
     return {"news": final_n}
 
 def extract_stocks_from_image_via_gemini(image_bytes, mime_type, api_key):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.0-flash:generateContent?key={api_key}"
+    clean_k = str(api_key).strip()
+    if not clean_k: return ""
     payload = {"contents": [{"parts": [{"text": "請從截圖辨識所有台股代號或股票名稱，用逗號分隔回傳"}, {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(image_bytes).decode("utf-8")}}]}]}
-    resp = GLOBAL_HTTP_SESSION.post(url, json=payload, timeout=15, verify=False)
-    return resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip() if resp.status_code == 200 else ""
+    for model_name in _get_flash_candidate_models(clean_k):
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={urllib.parse.quote(clean_k)}"
+            resp = GLOBAL_HTTP_SESSION.post(url, json=payload, timeout=15, verify=False)
+            if resp.status_code == 200:
+                cands = resp.json().get("candidates", [])
+                if cands and cands[0].get("content", {}).get("parts"):
+                    return cands[0]["content"]["parts"][0]["text"].strip()
+        except Exception:
+            continue
+    return ""
 
 def fetch_taifex_foreign_tx_oi_csv(fm_token=""):
     sess = requests.Session()
