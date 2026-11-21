@@ -1,5 +1,5 @@
 # ==============================================================================
-# ⚠️ 【重要防呆提醒】本檔案是：stock_arsenal_v1.py (前端主畫面 v13.0 三檔案架構版)
+# ⚠️ 【重要防呆提醒】本檔案是：stock_arsenal_v1.py (前端主畫面 v13.1 三檔案架構版)
 # 請確認 GitHub 網頁頂端的檔名是 stock_arsenal_v1.py 再貼上！切勿貼錯檔案！
 # ==============================================================================
 import os, re, json, importlib
@@ -25,7 +25,7 @@ DEFAULT_STATES = {
         {"id": "📰", "name": "📰 近期市場消息與催化劑雷達", "show": True},
         {"id": "📐", "name": "📐 下個交易日 AH / NH / NL / AL 支撐壓力區間", "show": True},
     ],
-    "ai_chat_history": [{"role": "assistant", "content": "您好！我是戰情室 AI 助手 🤖。請直接問我**「為什麼 00877 這麼弱？」**、**「怎麼看 00406A？」**或**「3167 能買嗎？」**，我會結合官方真實數據與新聞為您剖析原因與 AH/NH/NL/AL 價位！"}]
+    "ai_chat_history": [{"role": "assistant", "content": "您好！我是戰情室 AI 助手 🤖。請直接問我**「為什麼 00877 這麼弱？」**、**「怎麼看 00406A？」**或**「3167 能買嗎？」**，我會結合官方真實數據與新聞為您剖析原因與操作重點！"}]
 }
 for k, v in DEFAULT_STATES.items(): st.session_state.setdefault(k, v)
 
@@ -332,7 +332,7 @@ if cur_tab == 1:
         market_hint = str(match_rows.iloc[0].get("市場", "TWSE")) if not match_rows.empty else code_to_mkt_map.get(selected_code, "TPEX" if selected_code.endswith("B") else "TWSE")
         current_active_code, current_active_name = selected_code, stock_name
 
-        with st.spinner(f"正在對帳【{selected_code} {stock_name}】官方真實日K、三週期共振、對抗大盤 Alpha、外本比/投本比與月營收..."):
+        with st.spinner(f"正在對帳【{selected_code} {stock_name}】官方真實日K、三週期共振、相對大盤強弱、外本比/投本比與月營收..."):
             tech = de.fetch_technical_indicators(selected_code, market_hint)
             tech_60m = de.fetch_intraday_kline_full(selected_code, market_hint, "60m")
             tech_5m = de.fetch_intraday_kline_full(selected_code, market_hint, "5m")
@@ -360,11 +360,12 @@ if cur_tab == 1:
             st.button("🔄 恢復預設順序與全部顯示", use_container_width=True, on_click=_reset_mod)
 
         eval_res = de.evaluate_three_pillars(tech, chip, BULL_COLOR, BEAR_COLOR, WARN_COLOR, tech_60m=tech_60m, tech_5m=tech_5m, margin_info=margin_info, fund_info=fund_info, taiex_info=taiex_quick, code_str=selected_code)
+        alpha_lbl = f"比大盤強 {eval_res['alpha_1d']:+.2f}%" if eval_res['alpha_1d'] >= 0 else f"比大盤弱 {eval_res['alpha_1d']:+.2f}%"
         st.subheader(f"📊 【{selected_code} {stock_name}】機構級四維度共振體檢 & 實戰總結論")
-        st.markdown(f"<p style='font-size:{round(14*scale,1)}px; color:{TEXT_MUTED}; margin-top:-10px;'>📅 <b>最新有效交易日：{trade_date}</b> ｜ 最新現價：<b>{close_price} 元</b>（昨收 <b>{prev_close_p} 元</b> ／ 單日 <b>{tech['chg_1d_pct']:+.2f}%</b> ／ 對抗大盤 Alpha <b>{eval_res['alpha_1d']:+.2f}%</b>） ｜ 20MA月線均價：<b>{ma20_price} 元</b> ｜ 市場：<b>{'上市' if market_hint=='TWSE' else '上櫃'}</b></p>", unsafe_allow_html=True)
+        st.markdown(f"<p style='font-size:{round(14*scale,1)}px; color:{TEXT_MUTED}; margin-top:-10px;'>📅 <b>最新有效交易日：{trade_date}</b> ｜ 最新現價：<b>{close_price} 元</b>（昨收 <b>{prev_close_p} 元</b> ／ 單日 <b>{tech['chg_1d_pct']:+.2f}%</b> ／ <b>{alpha_lbl}</b>） ｜ 20MA月線均價：<b>{ma20_price} 元</b> ｜ 市場：<b>{'上市' if market_hint=='TWSE' else '上櫃'}</b></p>", unsafe_allow_html=True)
 
         st.markdown(f"""<div class="score-banner"><div style="flex:1; min-width:240px;">
-        <div style="font-size:{round(13.5*scale,1)}px; color:{TEXT_MUTED}; margin-bottom:4px;">🎯 系統機構級實戰總結論（綜合 Alpha、三週期分K、投本比/外本比與 AH/NH/NL/AL 價位）</div>
+        <div style="font-size:{round(13.5*scale,1)}px; color:{TEXT_MUTED}; margin-bottom:4px;">🎯 系統機構級實戰總結論（綜合相對大盤強弱、三週期分K、投本比/外本比與 AH/NH/NL/AL 價位）</div>
         <div style="font-size:{round(19*scale,1)}px; font-weight:bold; color:{eval_res['v_color']}; margin-bottom:8px;">{eval_res['verdict']}</div>
         <div style="font-size:{round(14.2*scale,1)}px; line-height:1.7; background:{SCORE_BOX_BG}; padding:10px 14px; border-radius:8px; border-left:4px solid {eval_res['v_color']};">{eval_res['v_desc_html']}</div></div>
         <div style="text-align:center; padding:12px 18px; background:{SCORE_BOX_BG}; border-radius:10px; border:1px solid {CARD_BORDER};">
@@ -375,7 +376,7 @@ if cur_tab == 1:
             st.dataframe(pd.DataFrame(eval_res["breakdown"], columns=["評估維度", "本項得分", "客觀數據動態計分依據"]), use_container_width=True, hide_index=True)
 
         t_pct, m_pct, c_pct, f_pct = int((eval_res["t_score"]/25.0)*100), int((eval_res["m_score"]/25.0)*100), int((eval_res["c_score"]/30.0)*100), int((eval_res["f_score"]/20.0)*100)
-        t_tag = f'<span class="{"tag-bull" if eval_res["alpha_1d"] >= 0 else "tag-bear"}">單日Alpha {eval_res["alpha_1d"]:+.1f}%</span>'
+        t_tag = f'<span class="{"tag-bull" if eval_res["alpha_1d"] >= 0 else "tag-bear"}">{"比大盤強" if eval_res["alpha_1d"] >= 0 else "比大盤弱"} {eval_res["alpha_1d"]:+.1f}%</span>'
         m_tag = '<span class="tag-bull">KD金叉</span>' if k_val >= d_val else '<span class="tag-bear">KD死叉</span>'
         c_tag = f'<span class="{"tag-bull" if eval_res["inst_vol_ratio"] > 0 else "tag-bear"}">控盤度 {eval_res["inst_vol_ratio"]:+.1f}%</span>'
         td_str = (f"▲低九第 {td_b_cnt} 天" + (" (🔥滿9轉折)" if td_b_cnt == 9 else "")) if td_b_cnt > 0 else ((f"▼高九第 {td_s_cnt} 天" + (" (⚠️滿9衰竭)" if td_s_cnt == 9 else "")) if td_s_cnt > 0 else "⚪ 無連續九轉")
@@ -393,7 +394,7 @@ if cur_tab == 1:
             rev_sub = f"- <b>融資單日：</b>{fmt_colored_num(margin_info['margin_chg'])} (使用率 {margin_info['margin_util']}%)<br>- <b>融券單日：</b>{fmt_colored_num(margin_info['short_chg'])}" if margin_info["eligible"] else f"- <b>ETF 乖離位階：</b>月線乖離 <b>{bias_etf:+.2f}%</b> (留意外資與散戶融資動向)"
 
         st.markdown(f"""<div class="pillar-grid">
-        <div class="pillar-card"><div class="pillar-title"><span>🛡️ 1. 相對強弱(Alpha) & 均線</span>{t_tag}</div><div class="pillar-main">20MA月線 {ma20_price} 元</div><div class="bar-bg"><div style="width:{t_pct}%; height:100%; background:{BULL_COLOR if t_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>5日對抗大盤 Alpha：</b><b>{eval_res['alpha_5d']:+.2f}%</b><br>- <b>20日扣抵：</b>{deduct_price} 元 ({'助漲' if close_price >= deduct_price else '反壓'})<br>- <b>五日/季線：</b>5MA {tech['ma5']} ／ 60MA {ma60_price} 元</div></div>
+        <div class="pillar-card"><div class="pillar-title"><span>🛡️ 1. 相對大盤強弱(Alpha) & 均線</span>{t_tag}</div><div class="pillar-main">20MA月線 {ma20_price} 元</div><div class="bar-bg"><div style="width:{t_pct}%; height:100%; background:{BULL_COLOR if t_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>5日相對大盤(Alpha)：</b><b>{eval_res['alpha_5d']:+.2f}%</b> <span style="font-size:11.5px; color:{TEXT_MUTED};">(個股減大盤漲跌)</span><br>- <b>20日扣抵：</b>{deduct_price} 元 ({'助漲' if close_price >= deduct_price else '反壓'})<br>- <b>五日/季線：</b>5MA {tech['ma5']} ／ 60MA {ma60_price} 元</div></div>
         <div class="pillar-card"><div class="pillar-title"><span>⚡ 2. 三週期動能 & 九轉</span>{m_tag}</div><div class="pillar-main">K：{k_val} ｜ D：{d_val}</div><div class="bar-bg"><div style="width:{m_pct}%; height:100%; background:{BULL_COLOR if m_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>60分/5分K 20MA：</b>{tech_60m.get('ma20','-')} ／ {tech_5m.get('ma20','-')} 元<br>- <b>神奇九轉：</b><b>{td_str}</b><br>- <b>量能比：</b>5日均量 <b>{vol_ratio} 倍</b> ｜ RSI {rsi_val}</div></div>
         <div class="pillar-card"><div class="pillar-title"><span>💰 3. 外本比/投本比 & 資券</span>{c_tag}</div><div class="pillar-main">5日 {fmt_colored_num(p_chip[5]['tot'])}</div><div class="bar-bg"><div style="width:{c_pct}%; height:100%; background:{BULL_COLOR if c_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>近1日：</b>{fmt_colored_num(p_chip[1]['tot'])} ｜ <b>3日：</b>{fmt_colored_num(p_chip[3]['tot'])}<br>- <b>外資5日持股比增減：</b><b>{fund_info['foreign_hold_chg_5d']:+.2f}%</b><br>- <b>5日資增減：</b>{fmt_colored_num(margin_info['periods'][5]['m_chg'])} (券資比 {margin_info['short_margin_ratio']}%)</div></div>
         <div class="pillar-card"><div class="pillar-title"><span>🚀 4. 營收加速度 / ETF位階</span>{rev_tag}</div><div class="pillar-main">{rev_main}</div><div class="bar-bg"><div style="width:{f_pct}%; height:100%; background:#3498DB;"></div></div><div class="pillar-sub">{rev_sub}<br>- <b>10日/20日法人：</b>{fmt_colored_num(p_chip[10]['tot'])} ／ {fmt_colored_num(p_chip[20]['tot'])}</div></div></div>""", unsafe_allow_html=True)
@@ -650,12 +651,12 @@ def render_floating_ai_assistant(active_code, active_name, cfg_obj, quotes_df):
                     if api_k:
                         news_titles = "；".join([x["title"] for x in n_d]) if n_d else "近期無特定重大新聞"
                         sys_ctx = (
-                            f"你是台股實戰分析師。用戶問：「{final_q}」（標的：【{target_c} {target_n}】）。\n"
-                            f"真實數據：日期{t_d['date']}，現價{t_d['close']}元（昨收{t_d.get('prev_close', t_d['close'])}元，單日{t_d['chg_1d_pct']:+.2f}%，5日{t_d['chg_5d_pct']:+.2f}%），5MA={t_d['ma5']}、20MA月線均價={t_d['ma20']}、20日扣抵={t_d['deduct']}。\n"
-                            f"評分：{ev['total']}/100（單日Alpha {ev['alpha_1d']:+.2f}%，5日法人佔量 {ev['inst_vol_ratio']:+.1f}%），法人1日{p_c[1]['tot']:+,}張、5日{p_c[5]['tot']:+,}張；5日融資增減{m_d['periods'][5]['m_chg']:+,}張。\n"
+                            f"你是實戰派台股資深交易員。用戶問：「{final_q}」（標的：【{target_c} {target_n}】）。\n"
+                            f"參考數據：日期{t_d['date']}，現價{t_d['close']}元（昨收{t_d.get('prev_close', t_d['close'])}元，單日{t_d['chg_1d_pct']:+.2f}%，5日{t_d['chg_5d_pct']:+.2f}%），5MA={t_d['ma5']}、20MA月線={t_d['ma20']}、20日扣抵={t_d['deduct']}。\n"
+                            f"評分：{ev['total']}/100（今日比大盤強弱 {ev['alpha_1d']:+.2f}%，5日法人佔量 {ev['inst_vol_ratio']:+.1f}%），法人1日{p_c[1]['tot']:+,}張、5日{p_c[5]['tot']:+,}張；5日融資增減{m_d['periods'][5]['m_chg']:+,}張。\n"
                             f"三週期：{mtf_r['title']}｜歸因：{smart_reasons_txt}｜新聞：{news_titles}\n"
-                            f"明日四價位：極端突破AH={cdp_v['AH']}、常態壓力NH={cdp_v['NH']}、常態支撐NL={cdp_v['NL']}、極端破底AL={cdp_v['AL']}（禁提CDP中軸）。\n"
-                            f"【強制格式】：1.嚴禁講「各位投資朋友好、我是AI助手」等開場白廢話，第一句直接給結論；2.嚴禁使用 # 或 ## 大標題，請用 📌 **【重點結論】**、📉 **【核心原因剖析】**、📐 **【明日四價位操作策略】** 三段式條列完整回答，總字數控制在 350 字內，確保結尾完整不斷句！"
+                            f"明日四價位參考：AH={cdp_v['AH']}、NH={cdp_v['NH']}、NL={cdp_v['NL']}、AL={cdp_v['AL']}（禁提CDP中軸）。\n"
+                            f"【回覆原則】：1. 像真人交易員一樣自然對話、直切重點，嚴禁任何「大家好、我是分析師」等開場白；2. 用戶問什麼就針對性回答什麼（沒問點位就不必硬背四價位）；3. 嚴禁使用「Alpha」等生硬英文術語，一律改用「比大盤強/弱、逆勢抗跌」等白話表達；4. 禁止使用 # 或 ## 大標題，總字數 300 字內且結尾完整不斷句。"
                         )
                         g_txt, g_err = de.call_gemini_generate_content(sys_ctx, api_k)
                         if g_txt: reply_txt = f"✨ **【Gemini Flash 實戰剖析：{target_c} {target_n}】**\n\n" + g_txt
