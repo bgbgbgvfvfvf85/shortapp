@@ -1,15 +1,13 @@
 # ==============================================================================
-# ⚠️ 【重要防呆提醒】本檔案是：stock_arsenal_v1.py (前端主畫面 v13.1 三檔案架構版)
+# ⚠️ 【重要防呆提醒】本檔案是：stock_arsenal_v1.py (前端主畫面 v13.2 效能最佳化最終版)
 # 請確認 GitHub 網頁頂端的檔名是 stock_arsenal_v1.py 再貼上！切勿貼錯檔案！
 # ==============================================================================
-import os, re, json, importlib
+import os, re, json
 from datetime import datetime
 import pandas as pd
 import streamlit as st
 import data_engine as de
 import ui_charts as uc
-importlib.reload(de)
-importlib.reload(uc)
 
 st.set_page_config(page_title="個股衍生武器庫 & 短線當沖戰情室", page_icon="⚡", layout="wide", initial_sidebar_state="collapsed")
 
