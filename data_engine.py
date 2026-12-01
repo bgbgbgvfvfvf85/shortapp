@@ -1,5 +1,5 @@
 # ==============================================================================
-# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.2 終極收尾版)
+# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.3 期貨自動同步版)
 # 請確認 GitHub 網頁頂端的檔名是 data_engine.py 再貼上！切勿貼到 stock_arsenal_v1.py！
 # ==============================================================================
 import os, re, io, csv, json, math, time, base64, urllib.parse, urllib3, requests
@@ -273,9 +273,14 @@ def sync_taifex_futures_online():
                 else: records[code]["小型期貨"] = "有"
     except Exception as e: return False, f"連線異常：{e}"
     if records:
+        os.makedirs(DATA_DIR, exist_ok=True)
         pd.DataFrame(list(records.values())).to_csv(FUTURES_FILE, index=False, encoding="utf-8-sig")
         return True, f"🎉 成功同步 {len(records)} 檔個股期貨！"
     return False, "未能解析出期貨資料。"
+
+@st.cache_data(ttl=43200)
+def auto_sync_taifex_futures_cached():
+    return sync_taifex_futures_online()
 
 def init_sample_csvs():
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -283,6 +288,7 @@ def init_sample_csvs():
     if not os.path.exists(QUOTES_FILE) or len(read_csv_safely(QUOTES_FILE)) < 500:
         if len(master_dict) > 50:
             pd.DataFrame(list(master_dict.values())).sort_values("代號").to_csv(QUOTES_FILE, index=False, encoding="utf-8-sig")
+    auto_sync_taifex_futures_cached()
     if not os.path.exists(FUTURES_FILE):
         pd.DataFrame([["2330", "台積電期", "有", "有", 13.50]], columns=["代號", "期貨簡稱", "標準期貨", "小型期貨", "保證金比例"]).to_csv(FUTURES_FILE, index=False, encoding="utf-8-sig")
     if not os.path.exists(CB_FILE):
