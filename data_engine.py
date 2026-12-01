@@ -1,5 +1,5 @@
 # ==============================================================================
-# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.3 期貨自動同步版)
+# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.4 期貨3層自動同步版)
 # 請確認 GitHub 網頁頂端的檔名是 data_engine.py 再貼上！切勿貼到 stock_arsenal_v1.py！
 # ==============================================================================
 import os, re, io, csv, json, math, time, base64, urllib.parse, urllib3, requests
@@ -256,27 +256,87 @@ def sync_stock_code_list_online():
     return False, "同步清單失敗。"
 
 def sync_taifex_futures_online():
-    records = {}
+    records, err_msgs = {}, []
+    code_pat = re.compile(r"^(00\d{2,4}[A-Za-z]?|\d{4})$")
+
+    # 1. 期交所保證金網頁 (可取得精確保證金比例)
     try:
         resp = GLOBAL_HTTP_SESSION.get("https://www.taifex.com.tw/cht/5/stockMargining", timeout=10, verify=False)
         resp.encoding = "utf-8"
-        for r_html in re.findall(r"<tr[^>]*>(.*?)</tr>", resp.text, re.S):
-            clean_txt = " ".join(re.sub(r"<[^>]+>", " ", r_html).split())
-            m_code = re.search(r"(?<![0-9A-Za-z])(00\d{2,4}[A-Za-z]?|\d{4})(?![0-9A-Za-z])", clean_txt)
-            if m_code:
-                code = m_code.group(1).upper()
-                rates = [float(x) for x in re.findall(r"(\d{2}\.\d{1,2})%", clean_txt) if 10.0 <= float(x) <= 50.0]
-                zh_m = re.search(r"([\u4e00-\u9fa5A-Za-z0-9]{2,8}期)", clean_txt)
-                fut_name = (zh_m.group(1) if zh_m else f"{code}期").replace("小型", "")
-                if code not in records:
-                    records[code] = {"代號": code, "期貨簡稱": fut_name, "標準期貨": "有", "小型期貨": "有" if "小型" in clean_txt else "無", "保證金比例": max(rates) if rates else 13.50}
-                else: records[code]["小型期貨"] = "有"
-    except Exception as e: return False, f"連線異常：{e}"
-    if records:
+        if resp.status_code == 200:
+            for r_html in re.findall(r"<tr[^>]*>(.*?)</tr>", resp.text, re.S | re.I):
+                clean_txt = " ".join(re.sub(r"<[^>]+>", " ", r_html).split())
+                m_code = re.search(r"(?<![0-9A-Za-z/\-])(00\d{2,4}[A-Za-z]?|\d{4})(?![0-9A-Za-z/\-])", clean_txt)
+                if m_code:
+                    code = m_code.group(1).upper()
+                    rates = [float(x) for x in re.findall(r"(\d{2}\.\d{1,2})%", clean_txt) if 10.0 <= float(x) <= 50.0]
+                    zh_m = re.search(r"([\u4e00-\u9fa5A-Za-z0-9]{2,8}期)", clean_txt)
+                    fut_name = (zh_m.group(1) if zh_m else f"{code}期").replace("小型", "")
+                    if code not in records:
+                        records[code] = {"代號": code, "期貨簡稱": fut_name, "標準期貨": "有", "小型期貨": "有" if "小型" in clean_txt else "無", "保證金比例": max(rates) if rates else 13.50}
+                    else:
+                        records[code]["小型期貨"] = "有"
+        else:
+            err_msgs.append(f"保證金頁HTTP {resp.status_code}")
+    except Exception as e:
+        err_msgs.append(f"保證金頁異常:{e}")
+
+    # 2. 期交所官方 OpenAPI (SSFLists 股票期貨交易標的 JSON)
+    if len(records) < 50:
+        try:
+            r_api = GLOBAL_HTTP_SESSION.get("https://openapi.taifex.com.tw/v1/SSFLists", timeout=10, verify=False)
+            if r_api.status_code == 200:
+                for it in r_api.json():
+                    if not isinstance(it, dict): continue
+                    vals_str = " ".join(str(v) for v in it.values())
+                    code = ""
+                    for k, v in it.items():
+                        vs = str(v).strip().upper()
+                        if any(kw in str(k) for kw in ["Code", "代號", "Security", "Stock"]) and code_pat.match(vs):
+                            code = vs; break
+                    if not code:
+                        for v in it.values():
+                            vs = str(v).strip().upper()
+                            if code_pat.match(vs):
+                                code = vs; break
+                    if code:
+                        is_mini = ("小型" in vals_str) or ("100" == str(it.get("Shares", "")).strip())
+                        if code not in records:
+                            records[code] = {"代號": code, "期貨簡稱": f"{code}期", "標準期貨": "有", "小型期貨": "有" if is_mini else "無", "保證金比例": 13.50}
+                        elif is_mini:
+                            records[code]["小型期貨"] = "有"
+            else:
+                err_msgs.append(f"OpenAPI HTTP {r_api.status_code}")
+        except Exception as e:
+            err_msgs.append(f"OpenAPI異常:{e}")
+
+    # 3. 期交所開放資料 CSV 備援
+    if len(records) < 50:
+        try:
+            r_csv = GLOBAL_HTTP_SESSION.get("https://www.taifex.com.tw/data_gov/taifex_open_data.asp?data_name=SSFLists", timeout=10, verify=False)
+            if r_csv.status_code == 200 and len(r_csv.content) > 200:
+                for enc in ["utf-8-sig", "cp950", "utf-8"]:
+                    txt = r_csv.content.decode(enc, errors="ignore")
+                    if "2330" in txt:
+                        for row in csv.reader(io.StringIO(txt)):
+                            row_s = " ".join(str(x) for x in row)
+                            for cell in row:
+                                cs = str(cell).strip().upper()
+                                if code_pat.match(cs):
+                                    if cs not in records:
+                                        records[cs] = {"代號": cs, "期貨簡稱": f"{cs}期", "標準期貨": "有", "小型期貨": "有" if "小型" in row_s else "無", "保證金比例": 13.50}
+                                    elif "小型" in row_s:
+                                        records[cs]["小型期貨"] = "有"
+                                    break
+                        break
+        except Exception as e:
+            err_msgs.append(f"開放CSV異常:{e}")
+
+    if len(records) >= 50:
         os.makedirs(DATA_DIR, exist_ok=True)
         pd.DataFrame(list(records.values())).to_csv(FUTURES_FILE, index=False, encoding="utf-8-sig")
         return True, f"🎉 成功同步 {len(records)} 檔個股期貨！"
-    return False, "未能解析出期貨資料。"
+    return False, f"未能解析出期貨資料（{' / '.join(err_msgs) or '無回傳'}）"
 
 @st.cache_data(ttl=43200)
 def auto_sync_taifex_futures_cached():
@@ -288,7 +348,9 @@ def init_sample_csvs():
     if not os.path.exists(QUOTES_FILE) or len(read_csv_safely(QUOTES_FILE)) < 500:
         if len(master_dict) > 50:
             pd.DataFrame(list(master_dict.values())).sort_values("代號").to_csv(QUOTES_FILE, index=False, encoding="utf-8-sig")
-    auto_sync_taifex_futures_cached()
+    ok_f, _ = auto_sync_taifex_futures_cached()
+    if not ok_f:
+        auto_sync_taifex_futures_cached.clear()
     if not os.path.exists(FUTURES_FILE):
         pd.DataFrame([["2330", "台積電期", "有", "有", 13.50]], columns=["代號", "期貨簡稱", "標準期貨", "小型期貨", "保證金比例"]).to_csv(FUTURES_FILE, index=False, encoding="utf-8-sig")
     if not os.path.exists(CB_FILE):
