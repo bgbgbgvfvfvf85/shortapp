@@ -1,5 +1,5 @@
 # ==============================================================================
-# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.4 期貨3層自動同步版)
+# ⚠️ 【重要防呆提醒】本檔案是：data_engine.py (後端資料引擎 v13.5 期貨自動檢查版)
 # 請確認 GitHub 網頁頂端的檔名是 data_engine.py 再貼上！切勿貼到 stock_arsenal_v1.py！
 # ==============================================================================
 import os, re, io, csv, json, math, time, base64, urllib.parse, urllib3, requests
@@ -348,9 +348,14 @@ def init_sample_csvs():
     if not os.path.exists(QUOTES_FILE) or len(read_csv_safely(QUOTES_FILE)) < 500:
         if len(master_dict) > 50:
             pd.DataFrame(list(master_dict.values())).sort_values("代號").to_csv(QUOTES_FILE, index=False, encoding="utf-8-sig")
+
+    # 強制檢查硬碟期貨檔：若檔案遺失或筆數少於 50 檔，清掉快取立刻重抓
+    if not os.path.exists(FUTURES_FILE) or len(read_csv_safely(FUTURES_FILE)) < 50:
+        auto_sync_taifex_futures_cached.clear()
     ok_f, _ = auto_sync_taifex_futures_cached()
     if not ok_f:
         auto_sync_taifex_futures_cached.clear()
+
     if not os.path.exists(FUTURES_FILE):
         pd.DataFrame([["2330", "台積電期", "有", "有", 13.50]], columns=["代號", "期貨簡稱", "標準期貨", "小型期貨", "保證金比例"]).to_csv(FUTURES_FILE, index=False, encoding="utf-8-sig")
     if not os.path.exists(CB_FILE):
