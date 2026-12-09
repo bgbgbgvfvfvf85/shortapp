@@ -1,0 +1,41 @@
+name: Keep Streamlit App Awake
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  wake_up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Visit Streamlit App
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+          import time
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              page.goto('https://wulr2ia.streamlit.app', timeout=60000)
+              time.sleep(10)
+              wake_btn = page.get_by_role('button', name='Yes, get this app back up!')
+              if wake_btn.count() > 0:
+                  wake_btn.click()
+                  print('發現休眠按鈕，已自動點擊喚醒！')
+                  time.sleep(20)
+              else:
+                  print('APP 狀態正常，已完成巡邏！')
+              browser.close()
+          "
