@@ -287,6 +287,33 @@ st.markdown("<hr style='margin-top:4px; margin-bottom:16px; border-color:#2D3748
 current_active_code = st.session_state.target_stock_code
 current_active_name = code_to_name_map.get(current_active_code, "台積電")
 
+
+def render_back_to_top(enabled=True):
+    """第一、三頁右下角 AI 助手對側的懸浮「回到頂部」按鈕（左下角）。"""
+    import streamlit.components.v1 as _components
+    _components.html(f"""
+    <script>
+    (function() {{
+      const doc = window.parent.document;
+      const old = doc.getElementById('back-to-top-btn');
+      if (old) old.remove();
+      if (!{str(enabled).lower()}) return;
+      const btn = doc.createElement('button');
+      btn.id = 'back-to-top-btn';
+      btn.textContent = '⬆️ 回到頂部';
+      btn.style.cssText = 'position:fixed;left:24px;bottom:24px;z-index:999998;padding:10px 16px;border-radius:999px;border:1.5px solid #4A90E2;background:#1A202C;color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);';
+      btn.onclick = function() {{
+        const targets = [doc.querySelector('[data-testid="stAppViewContainer"]'),
+                         doc.querySelector('section.main'),
+                         doc.scrollingElement];
+        targets.forEach(function(t) {{ if (t) t.scrollTo({{top: 0, behavior: 'smooth'}}); }});
+        window.parent.scrollTo({{top: 0, behavior: 'smooth'}});
+      }};
+      doc.body.appendChild(btn);
+    }})();
+    </script>
+    """, height=0)
+
 def jump_to_tab2_with_price(close_p):
     st.session_state.w_buy_p, st.session_state.w_sell_p, st.session_state.active_nav_tab = float(close_p), float(de.step_tw_ticks(close_p, 2)), 2
 
@@ -295,6 +322,8 @@ def jump_to_tab1_with_stock(code_str, name_str="", mkt_str="TWSE"):
     if n_clean: st.session_state.dynamic_stock_meta[c_clean] = {"name": n_clean, "mkt": mkt_str}
     st.session_state.target_stock_code, st.session_state.active_nav_tab = c_clean, 1
     st.session_state.close_popover_seq = int(st.session_state.get("close_popover_seq", 0)) + 1
+
+render_back_to_top(enabled=cur_tab in [1, 3])
 
 # ------------------------------------------------------------------
 # 【分頁 1：🔍 個股/ETF 三週期共振雷達】
