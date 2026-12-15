@@ -574,13 +574,13 @@ elif cur_tab == 3:
             - 🔥 <b>壓力區間：</b>常態反彈壓力 <b>NH {mkt_cdp['NH']:,} 點</b> ｜ 極端突破壓力 <b>AH {mkt_cdp['AH']:,} 點</b><br>
             - 🛡️ <b>支撐區間：</b>常態回檔支撐 <b>NL {mkt_cdp['NL']:,} 點</b> ｜ 極端破底支撐 <b>AL {mkt_cdp['AL']:,} 點</b></div>""", unsafe_allow_html=True)
 
-            with st.spinner("🔥 正在依證交所/櫃買官方 28 大細分產業掃描全市場動態活水..."):
+            with st.spinner("🔥 正在掃描 32 大主題族群與全市場動態活水..."):
                 sector_rank = de.scan_sector_performance(json.dumps(sector_map_all, ensure_ascii=False), margins_global_map)
 
             if sector_rank:
                 top3_sectors_str = "、".join([f"{s['族群名稱']}(近1日{s['近1日平均漲跌(%)']:+}% / 5日{s['近5日平均漲跌(%)']:+}%)" for s in sector_rank[:3]])
-                st.markdown(f"#### 🔥 台股主流族群「證交所 28 大細分產業動態活水」強弱總覽（共 {len(sector_rank)} 大族群）")
-                st.caption(f"💡 **官方 28 大細分產業動態活水說明：** 系統自動從全市場 2,100 檔中抓取今日帶量轉強的新飆股，依證交所/櫃買官方細分產業歸隊（標示 **🔥**），若有新興強勢次產業則自動浮現為 **🌟 [動態主流]**！目前領漲前三強：**{top3_sectors_str}**")
+                st.markdown(f"#### 🔥 台股主流族群強弱總覽（共 {len(sector_rank)} 大族群）")
+                st.caption(f"💡 **族群分類說明：** 固定族群為人工確認的主題分類（半導體供應鏈、資安、軍工、機器人、金融、生技等 32 族）；系統另從全市場抓取今日帶量轉強股，依證交所/櫃買**官方產業別**歸隊並標示 **🔥**，浮現為 **🌟 [動態主流·官方產業]**，不硬塞進主題族群。目前領漲前三強：**{top3_sectors_str}**")
                 df_sec_ov = pd.DataFrame([{"主流族群分類 (含動態浮現次產業)": s["族群名稱"], "成分股數": s.get("成分股數", ""), "近1日平均漲跌(%)": s["近1日平均漲跌(%)"], "近5日(一週)平均漲跌(%)": s["近5日平均漲跌(%)"], "領漲指標股 (🔥代表今日全市場動態入榜)": s.get("近5日領漲指標股", "")} for s in sector_rank])
                 st.dataframe(df_sec_ov.style.map(style_signed_numbers, subset=["近1日平均漲跌(%)", "近5日(一週)平均漲跌(%)"]).format({"近1日平均漲跌(%)": "{:+.2f}%", "近5日(一週)平均漲跌(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True, height=410)
 

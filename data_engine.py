@@ -29,21 +29,37 @@ ADMIN_SECRET_CODE = "admin888"
 
 DEFAULT_SECTOR_STOCKS_MAP = {
     "1. 晶圓代工與先進製程": [["2330", "台積電", "TWSE"], ["2303", "聯電", "TWSE"], ["5347", "世界", "TPEX"], ["6770", "力積電", "TWSE"]],
-    "2. CoWoS與先進封裝設備": [["3131", "弘塑", "TPEX"], ["6187", "萬潤", "TPEX"], ["3583", "辛耘", "TWSE"], ["6640", "均華", "TPEX"], ["3680", "家登", "TPEX"], ["2467", "志聖", "TWSE"], ["3711", "日月光投控", "TWSE"]],
-    "3. 無塵室與廠務工程": [["2404", "漢唐", "TWSE"], ["6139", "亞翔", "TWSE"], ["5536", "聖暉*", "TPEX"], ["6196", "帆宣", "TWSE"], ["6691", "洋基工程", "TWSE"]],
-    "4. CPO矽光子與光通訊": [["3450", "聯鈞", "TWSE"], ["3363", "上詮", "TPEX"], ["4979", "華星光", "TPEX"], ["3163", "波若威", "TPEX"], ["6442", "光聖", "TWSE"], ["4977", "眾達-KY", "TWSE"], ["3081", "聯亞", "TPEX"]],
-    "5. AI散熱與水冷模組": [["3017", "奇鋐", "TWSE"], ["3324", "雙鴻", "TPEX"], ["3653", "健策", "TWSE"], ["2421", "建準", "TWSE"], ["8996", "高力", "TWSE"], ["3483", "力致", "TPEX"]],
-    "6. 高階銅箔基板(CCL)與銅箔": [["2383", "台光電", "TWSE"], ["6274", "台燿", "TPEX"], ["6213", "聯茂", "TWSE"], ["8358", "金居", "TPEX"], ["4989", "榮科", "TWSE"]],
-    "7. PCB硬板與伺服器板": [["2368", "金像電", "TWSE"], ["3044", "健鼎", "TWSE"], ["2313", "華通", "TWSE"], ["3167", "大量", "TWSE"], ["8155", "博智", "TPEX"], ["5439", "高技", "TPEX"]],
-    "8. ABF與IC載板": [["3037", "欣興", "TWSE"], ["3189", "景碩", "TWSE"], ["8046", "南電", "TWSE"], ["4958", "臻鼎-KY", "TWSE"]],
-    "9. AI伺服器與組裝代工": [["2317", "鴻海", "TWSE"], ["2382", "廣達", "TWSE"], ["3231", "緯創", "TWSE"], ["6669", "緯穎", "TWSE"], ["2356", "英業達", "TWSE"], ["2376", "技嘉", "TWSE"], ["2357", "華碩", "TWSE"]],
-    "10. ASIC矽智財與IC設計": [["3661", "世芯-KY", "TWSE"], ["3443", "創意", "TWSE"], ["2454", "聯發科", "TWSE"], ["3529", "力旺", "TPEX"], ["6643", "M31", "TPEX"], ["5274", "信驊", "TPEX"], ["3035", "智原", "TWSE"]],
-    "11. 800VDC電源與BBU備援電池": [["2308", "台達電", "TWSE"], ["2301", "光寶科", "TWSE"], ["6781", "AES-KY", "TWSE"], ["3211", "順達", "TPEX"], ["4931", "新盛力", "TPEX"], ["6558", "興能高", "TWSE"]],
-    "12. TLVR電感與被動元件": [["2327", "國巨", "TWSE"], ["2492", "華新科", "TWSE"], ["3357", "臺慶科", "TPEX"], ["2375", "凱美", "TWSE"], ["3026", "禾伸堂", "TWSE"]],
-    "13. 記憶體與控制IC": [["2408", "南亞科", "TWSE"], ["2344", "華邦電", "TWSE"], ["8299", "群聯", "TPEX"], ["3260", "威剛", "TPEX"], ["4967", "十銓", "TWSE"], ["3006", "晶豪科", "TWSE"]],
-    "14. 石英元件與高速傳輸": [["3042", "晶技", "TWSE"], ["2484", "希華", "TWSE"], ["3221", "台嘉碩", "TPEX"], ["4966", "譜瑞-KY", "TPEX"], ["5269", "祥碩", "TWSE"]],
-    "15. 重電電網與綠能儲能": [["1519", "華城", "TWSE"], ["1513", "中興電", "TWSE"], ["1503", "士電", "TWSE"], ["1514", "亞力", "TWSE"], ["1504", "東元", "TWSE"], ["2371", "大同", "TWSE"]],
-    "16. 貨櫃航運與塑化原物料": [["2603", "長榮", "TWSE"], ["2609", "陽明", "TWSE"], ["2615", "萬海", "TWSE"], ["1303", "南亞", "TWSE"], ["1101", "台泥", "TWSE"], ["2002", "中鋼", "TWSE"]]
+    "2. CoWoS與先進封裝設備": [["3131", "弘塑", "TPEX"], ["6187", "萬潤", "TPEX"], ["3583", "辛耘", "TWSE"], ["6640", "均華", "TPEX"], ["3680", "家登", "TPEX"], ["2467", "志聖", "TWSE"]],
+    "3. 半導體封測": [["3711", "日月光投控", "TWSE"], ["6239", "力成", "TWSE"], ["2449", "京元電子", "TWSE"], ["6257", "矽格", "TWSE"], ["3264", "欣銓", "TPEX"], ["6147", "頎邦", "TPEX"], ["8150", "南茂", "TWSE"]],
+    "4. 半導體設備與材料": [["3413", "京鼎", "TWSE"], ["1560", "中砂", "TWSE"], ["6488", "環球晶", "TPEX"], ["5483", "中美晶", "TPEX"], ["3532", "台勝科", "TWSE"], ["4768", "晶呈科技", "TPEX"], ["4772", "台特化", "TPEX"]],
+    "5. 無塵室與廠務工程": [["2404", "漢唐", "TWSE"], ["6139", "亞翔", "TWSE"], ["5536", "聖暉*", "TPEX"], ["6196", "帆宣", "TWSE"], ["6691", "洋基工程", "TWSE"]],
+    "6. CPO矽光子與光通訊": [["3450", "聯鈞", "TWSE"], ["3363", "上詮", "TPEX"], ["4979", "華星光", "TPEX"], ["3163", "波若威", "TPEX"], ["6442", "光聖", "TWSE"], ["4977", "眾達-KY", "TWSE"], ["3081", "聯亞", "TPEX"]],
+    "7. AI散熱與水冷模組": [["3017", "奇鋐", "TWSE"], ["3324", "雙鴻", "TPEX"], ["3653", "健策", "TWSE"], ["2421", "建準", "TWSE"], ["8996", "高力", "TWSE"], ["3483", "力致", "TPEX"]],
+    "8. 高階銅箔基板(CCL)與銅箔": [["2383", "台光電", "TWSE"], ["6274", "台燿", "TPEX"], ["6213", "聯茂", "TWSE"], ["8358", "金居", "TPEX"], ["4989", "榮科", "TWSE"]],
+    "9. PCB硬板與伺服器板": [["2368", "金像電", "TWSE"], ["3044", "健鼎", "TWSE"], ["2313", "華通", "TWSE"], ["3167", "大量", "TWSE"], ["8155", "博智", "TPEX"], ["5439", "高技", "TPEX"]],
+    "10. ABF與IC載板": [["3037", "欣興", "TWSE"], ["3189", "景碩", "TWSE"], ["8046", "南電", "TWSE"], ["4958", "臻鼎-KY", "TWSE"]],
+    "11. AI伺服器與組裝代工": [["2317", "鴻海", "TWSE"], ["2382", "廣達", "TWSE"], ["3231", "緯創", "TWSE"], ["6669", "緯穎", "TWSE"], ["2356", "英業達", "TWSE"], ["2376", "技嘉", "TWSE"], ["2357", "華碩", "TWSE"]],
+    "12. ASIC矽智財與IC設計": [["3661", "世芯-KY", "TWSE"], ["3443", "創意", "TWSE"], ["2454", "聯發科", "TWSE"], ["3529", "力旺", "TPEX"], ["6643", "M31", "TPEX"], ["5274", "信驊", "TPEX"], ["3035", "智原", "TWSE"]],
+    "13. 800VDC電源與BBU備援電池": [["2308", "台達電", "TWSE"], ["2301", "光寶科", "TWSE"], ["6781", "AES-KY", "TWSE"], ["3211", "順達", "TPEX"], ["4931", "新盛力", "TPEX"], ["6558", "興能高", "TWSE"]],
+    "14. TLVR電感與被動元件": [["2327", "國巨", "TWSE"], ["2492", "華新科", "TWSE"], ["3357", "臺慶科", "TPEX"], ["2375", "凱美", "TWSE"], ["3026", "禾伸堂", "TWSE"]],
+    "15. 記憶體與控制IC": [["2408", "南亞科", "TWSE"], ["2344", "華邦電", "TWSE"], ["8299", "群聯", "TPEX"], ["3260", "威剛", "TPEX"], ["4967", "十銓", "TWSE"], ["3006", "晶豪科", "TWSE"]],
+    "16. 石英元件與高速傳輸": [["3042", "晶技", "TWSE"], ["2484", "希華", "TWSE"], ["3221", "台嘉碩", "TPEX"], ["4966", "譜瑞-KY", "TPEX"], ["5269", "祥碩", "TWSE"]],
+    "17. 連接器與線材": [["3023", "信邦", "TWSE"], ["3533", "嘉澤", "TWSE"], ["3665", "貿聯-KY", "TWSE"], ["6197", "佳必琪", "TWSE"], ["2392", "正崴", "TWSE"], ["3605", "宏致", "TWSE"], ["3501", "維熹", "TWSE"]],
+    "18. 面板與顯示": [["2409", "友達", "TWSE"], ["3481", "群創", "TWSE"], ["6116", "彩晶", "TWSE"], ["8069", "元太", "TPEX"], ["3673", "TPK-KY", "TWSE"]],
+    "19. 資訊服務與資安軟體": [["3029", "零壹", "TWSE"], ["6214", "精誠", "TWSE"], ["2471", "資通", "TWSE"], ["2468", "華經", "TWSE"], ["6112", "邁達特", "TWSE"], ["5203", "訊連", "TWSE"], ["6690", "安碁資訊", "TPEX"], ["3130", "一零四", "TWSE"]],
+    "20. 軍工與無人機": [["2634", "漢翔", "TWSE"], ["8033", "雷虎", "TWSE"], ["3718", "中光電投控", "TPEX"], ["8222", "寶一", "TWSE"], ["6753", "龍德造船", "TWSE"], ["2630", "亞航", "TWSE"], ["2645", "長榮航太", "TWSE"]],
+    "21. 機器人與自動化": [["2359", "所羅門", "TWSE"], ["8374", "羅昇", "TWSE"], ["4576", "大銀微系統", "TWSE"], ["2049", "上銀", "TWSE"], ["1590", "亞德客-KY", "TWSE"], ["2464", "盟立", "TWSE"], ["4585", "達明", "TWSE"], ["6188", "廣明", "TPEX"]],
+    "22. 低軌衛星與網通": [["3491", "昇達科", "TPEX"], ["6285", "啟碁", "TWSE"], ["3138", "耀登", "TWSE"], ["4906", "正文", "TWSE"], ["3380", "明泰", "TWSE"], ["2455", "全新", "TWSE"]],
+    "23. 重電電網與綠能儲能": [["1519", "華城", "TWSE"], ["1513", "中興電", "TWSE"], ["1503", "士電", "TWSE"], ["1514", "亞力", "TWSE"], ["1504", "東元", "TWSE"], ["2371", "大同", "TWSE"]],
+    "24. 金融保險": [["2881", "富邦金", "TWSE"], ["2882", "國泰金", "TWSE"], ["2891", "中信金", "TWSE"], ["2886", "兆豐金", "TWSE"], ["2884", "玉山金", "TWSE"], ["2892", "第一金", "TWSE"], ["2885", "元大金", "TWSE"], ["2880", "華南金", "TWSE"]],
+    "25. 生技醫療": [["6446", "藥華藥", "TWSE"], ["6472", "保瑞", "TWSE"], ["4743", "合一", "TPEX"], ["6547", "高端疫苗", "TPEX"], ["1795", "美時", "TWSE"], ["4162", "智擎", "TPEX"], ["4105", "東洋", "TPEX"]],
+    "26. 觀光餐旅": [["2731", "雄獅", "TWSE"], ["5706", "鳳凰", "TWSE"], ["2727", "王品", "TWSE"], ["2707", "晶華", "TWSE"], ["2734", "易飛網", "TPEX"], ["2753", "八方雲集", "TWSE"], ["1268", "漢來美食", "TPEX"]],
+    "27. 營建與資產": [["2542", "興富發", "TWSE"], ["2501", "國建", "TWSE"], ["2548", "華固", "TWSE"], ["5522", "遠雄", "TWSE"], ["2520", "冠德", "TWSE"], ["5534", "長虹", "TWSE"], ["2504", "國產", "TWSE"]],
+    "28. 航空": [["2610", "華航", "TWSE"], ["2618", "長榮航", "TWSE"], ["6757", "台灣虎航", "TWSE"], ["2646", "星宇航空", "TWSE"]],
+    "29. 貨櫃與散裝航運": [["2603", "長榮", "TWSE"], ["2609", "陽明", "TWSE"], ["2615", "萬海", "TWSE"], ["2612", "中航", "TWSE"], ["2606", "裕民", "TWSE"], ["5608", "四維航", "TWSE"], ["2613", "中櫃", "TWSE"]],
+    "30. 塑化與原物料": [["1301", "台塑", "TWSE"], ["1303", "南亞", "TWSE"], ["1326", "台化", "TWSE"], ["6505", "台塑化", "TWSE"], ["1304", "台聚", "TWSE"], ["1314", "中石化", "TWSE"], ["1101", "台泥", "TWSE"]],
+    "31. 鋼鐵與金屬": [["2002", "中鋼", "TWSE"], ["2006", "東和鋼鐵", "TWSE"], ["2027", "大成鋼", "TWSE"], ["2014", "中鴻", "TWSE"], ["2031", "新光鋼", "TWSE"], ["9958", "世紀鋼", "TWSE"], ["2009", "第一銅", "TWSE"], ["1605", "華新", "TWSE"]],
+    "32. 汽車與零組件": [["2207", "和泰車", "TWSE"], ["1536", "和大", "TWSE"], ["1319", "東陽", "TWSE"], ["2231", "為升", "TWSE"], ["6605", "帝寶", "TWSE"], ["5309", "系統電", "TPEX"], ["1537", "廣隆", "TWSE"]]
 }
 
 TWSE_IND_CODE_MAP = {
@@ -65,15 +81,6 @@ PRECISE_SUBSECTOR_OVERRIDES = {
     "2323": "光電與面板顯示", "2409": "光電與面板顯示", "3481": "光電與面板顯示", "6116": "光電與面板顯示",
     "2474": "電腦及週邊設備業", "2353": "電腦及週邊設備業", "2324": "電腦及週邊設備業", "2352": "電腦及週邊設備業",
     "2466": "電子零組件業"
-}
-
-INDUSTRY_TO_SECTOR_BRIDGE = {
-    "通信網路業": "4. CPO矽光子與光通訊",
-    "電腦及週邊設備業": "9. AI伺服器與組裝代工",
-    "電機機械": "15. 重電電網與綠能儲能", "電器電纜": "15. 重電電網與綠能儲能", "綠能環保": "15. 重電電網與綠能儲能",
-    "航運業": "16. 貨櫃航運與塑化原物料", "鋼鐵工業": "16. 貨櫃航運與塑化原物料", "塑膠工業": "16. 貨櫃航運與塑化原物料",
-    "電子零組件業": "7. PCB硬板與伺服器板",
-    "半導體業": "10. ASIC矽智財與IC設計"
 }
 
 def md_bold_to_html(txt):
@@ -1049,71 +1056,82 @@ def evaluate_taiex_market_score(taiex, cfg, breadth_fg, macro_info=None, bull_c=
 @st.cache_data(ttl=86400)
 def fetch_all_stock_industry_map():
     ind_map = dict(PRECISE_SUBSECTOR_OVERRIDES)
-    try:
-        r = GLOBAL_HTTP_SESSION.get("https://api.finmindtrade.com/api/v4/data", params={"dataset": "TaiwanStockInfo"}, timeout=6, verify=False)
-        if r.status_code == 200 and r.json().get("data"):
-            for it in r.json()["data"]:
-                c, cat = str(it.get("stock_id", "")).strip(), str(it.get("industry_category", "")).strip()
-                if re.match(r"^\d{4}$", c) and cat and cat not in ["Index", "ETF", "大盤", "電子工業", "其他"]:
-                    if cat in ["資訊服務業", "數位雲端"]: ind_map[c] = "資訊服務與資安軟體"
-                    else: ind_map.setdefault(c, cat)
-    except Exception: pass
-
-    for url in [
-        "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
-        "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
-    ]:
+    def _get(url, params=None):
         try:
-            r_tw = GLOBAL_HTTP_SESSION.get(url, timeout=6, verify=False)
-            if r_tw.status_code == 200:
-                for it in r_tw.json():
-                    c = str(it.get("公司代號", it.get("SecuritiesCompanyCode", ""))).strip()
-                    raw_ind = str(it.get("產業別", it.get("Industry", ""))).strip().zfill(2)
-                    if re.match(r"^\d{4}$", c):
-                        mapped_cat = TWSE_IND_CODE_MAP.get(raw_ind, raw_ind if not raw_ind.isdigit() else "")
-                        if mapped_cat in ["資訊服務業", "數位雲端", "電子商務"]: ind_map[c] = "資訊服務與資安軟體"
-                        elif mapped_cat and mapped_cat not in ["電子工業"]: ind_map[c] = mapped_cat
-        except Exception: pass
+            r = GLOBAL_HTTP_SESSION.get(url, params=params, timeout=6, verify=False)
+            return r.json() if r.status_code == 200 else None
+        except Exception:
+            return None
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_fm = ex.submit(_get, "https://api.finmindtrade.com/api/v4/data", {"dataset": "TaiwanStockInfo"})
+        f_tw = ex.submit(_get, "https://openapi.twse.com.tw/v1/opendata/t187ap03_L")
+        f_tp = ex.submit(_get, "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O")
+        fm_data, tw_data, tp_data = f_fm.result(), f_tw.result(), f_tp.result()
+    if fm_data and fm_data.get("data"):
+        for it in fm_data["data"]:
+            c, cat = str(it.get("stock_id", "")).strip(), str(it.get("industry_category", "")).strip()
+            if re.match(r"^\d{4}$", c) and cat and cat not in ["Index", "ETF", "大盤", "電子工業", "其他"]:
+                if cat in ["資訊服務業", "數位雲端"]: ind_map[c] = "資訊服務與資安軟體"
+                else: ind_map.setdefault(c, cat)
+    for rows in [tw_data, tp_data]:
+        if not rows: continue
+        for it in rows:
+            c = str(it.get("公司代號", it.get("SecuritiesCompanyCode", ""))).strip()
+            raw_ind = str(it.get("產業別", it.get("Industry", ""))).strip().zfill(2)
+            if re.match(r"^\d{4}$", c):
+                mapped_cat = TWSE_IND_CODE_MAP.get(raw_ind, raw_ind if not raw_ind.isdigit() else "")
+                if mapped_cat in ["資訊服務業", "數位雲端", "電子商務"]: ind_map[c] = "資訊服務與資安軟體"
+                elif mapped_cat and mapped_cat not in ["電子工業"]: ind_map[c] = mapped_cat
     return ind_map
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=1800)
 def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
     up_cnt = down_cnt = flat_cnt = 0
     market_snap = {}
-    for url, mkt, c_k, n_k, cl_k, chg_k, val_k in [
+    sources = [
         ("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", "TWSE", "Code", "Name", "ClosingPrice", "Change", "TradeValue"),
         ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes", "TPEX", "SecuritiesCompanyCode", "CompanyName", "Close", "Change", "TransactionAmount")
-    ]:
+    ]
+    def _get_rows(src):
         try:
-            r = GLOBAL_HTTP_SESSION.get(url, timeout=8, verify=False)
-            if r.status_code == 200:
-                for it in r.json():
-                    code = str(it.get(c_k, "")).strip().upper()
-                    if not re.match(r"^(00\d{2,4}[A-Z]?|\d{4})$", code): continue
-                    name = str(it.get(n_k, "")).strip()
-                    try:
-                        close_v = safe_float(it.get(cl_k, "0"))
-                        chg_v = safe_float(it.get(chg_k, "0"))
-                        val_v = safe_float(it.get(val_k, "0"))
-                        prev_v = close_v - chg_v
-                        pct_v = round((chg_v / prev_v) * 100.0, 2) if prev_v > 0 else 0.0
-                        if re.match(r"^\d{4}$", code):
-                            if chg_v > 0: up_cnt += 1
-                            elif chg_v < 0: down_cnt += 1
-                            else: flat_cnt += 1
-                        if close_v > 0:
-                            market_snap[code] = {"code": code, "name": name, "mkt": mkt, "close": close_v, "chg_1d_pct": pct_v, "trade_val_yi": round(val_v / 1e8, 2)}
-                    except Exception: flat_cnt += 1
-        except Exception: pass
-
+            r = GLOBAL_HTTP_SESSION.get(src[0], timeout=10, verify=False)
+            return src, (r.json() if r.status_code == 200 else [])
+        except Exception:
+            return src, []
+    def _get_cnn():
+        try:
+            r = GLOBAL_HTTP_SESSION.get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata", headers={"Accept": "application/json", "Referer": "https://edition.cnn.com/"}, timeout=4, verify=False)
+            if r.status_code == 200 and r.json().get("fear_and_greed", {}).get("score") is not None:
+                return int(round(float(r.json()["fear_and_greed"]["score"])))
+        except Exception:
+            pass
+        return None
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        futs = [ex.submit(_get_rows, src) for src in sources]
+        f_cnn = ex.submit(_get_cnn)
+        fetched = [f.result() for f in futs]
+        cnn_score = f_cnn.result()
+    for (url, mkt, c_k, n_k, cl_k, chg_k, val_k), rows in fetched:
+        for it in rows:
+            code = str(it.get(c_k, "")).strip().upper()
+            if not re.match(r"^(00\d{2,4}[A-Z]?|\d{4})$", code): continue
+            name = str(it.get(n_k, "")).strip()
+            try:
+                close_v = safe_float(it.get(cl_k, "0"))
+                chg_v = safe_float(it.get(chg_k, "0"))
+                val_v = safe_float(it.get(val_k, "0"))
+                prev_v = close_v - chg_v
+                pct_v = round((chg_v / prev_v) * 100.0, 2) if prev_v > 0 else 0.0
+                if re.match(r"^\d{4}$", code):
+                    if chg_v > 0: up_cnt += 1
+                    elif chg_v < 0: down_cnt += 1
+                    else: flat_cnt += 1
+                if close_v > 0:
+                    market_snap[code] = {"code": code, "name": name, "mkt": mkt, "close": close_v, "chg_1d_pct": pct_v, "trade_val_yi": round(val_v / 1e8, 2)}
+            except Exception: flat_cnt += 1
     breadth_ok = (up_cnt + down_cnt) > 100
-    fg_score, fg_source = int(fallback_fg), "後台校準值"
-    try:
-        r_cnn = GLOBAL_HTTP_SESSION.get("https://production.dataviz.cnn.io/index/fearandgreed/graphdata", headers={"Accept": "application/json", "Referer": "https://edition.cnn.com/"}, timeout=4, verify=False)
-        if r_cnn.status_code == 200 and r_cnn.json().get("fear_and_greed", {}).get("score") is not None:
-            fg_score, fg_source = int(round(float(r_cnn.json()["fear_and_greed"]["score"]))), "CNN自動連線"
-    except Exception: pass
-
+    fg_score = cnn_score if cnn_score is not None else int(fallback_fg)
+    fg_source = "CNN自動連線" if cnn_score is not None else "後台校準值"
     return {
         "breadth_ok": breadth_ok, "up_cnt": up_cnt, "down_cnt": down_cnt, "flat_cnt": flat_cnt,
         "adl_diff": up_cnt - down_cnt, "up_ratio": round((up_cnt / max(1, up_cnt + down_cnt)) * 100, 1) if breadth_ok else 50.0,
@@ -1162,6 +1180,36 @@ def fetch_taiex_market_data():
         "kline_60": hist_60[["DateStr", "ShortDate", "Open", "High", "Low", "Close", "MA5", "MA20", "MA60", "BB_Upper", "BB_Lower", "TD_Buy", "TD_Sell", "TD_Buy_Disp", "TD_Sell_Disp"]].to_dict("records")
     }
 
+
+def fetch_closes_batch(stock_list):
+    """Yahoo spark 批次抓收盤序列：20 檔/請求，取代逐檔抓 K 線（第三頁載入加速）。"""
+    sym_map = {f"{c}.{'TWO' if m == 'TPEX' else 'TW'}": c for c, m in stock_list}
+    syms = list(sym_map.keys())
+    batches = [syms[i:i + 20] for i in range(0, len(syms), 20)]
+    def _fetch(batch):
+        for host in ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]:
+            try:
+                r = GLOBAL_HTTP_SESSION.get(f"https://{host}/v7/finance/spark",
+                    params={"symbols": ",".join(batch), "range": "2mo", "interval": "1d"}, timeout=10, verify=False)
+                if r.status_code == 200:
+                    out = {}
+                    for item in r.json().get("spark", {}).get("result") or []:
+                        resp = item.get("response") or []
+                        if not resp: continue
+                        closes = (resp[0].get("indicators", {}).get("quote", [{}])[0].get("close") or [])
+                        closes = [float(x) for x in closes if x is not None]
+                        if len(closes) >= 6 and item.get("symbol") in sym_map:
+                            out[sym_map[item["symbol"]]] = closes
+                    if out: return out
+            except Exception:
+                continue
+        return {}
+    result = {}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for part in ex.map(_fetch, batches):
+            result.update(part)
+    return result
+
 @st.cache_data(ttl=600)
 def scan_sector_performance(sector_map_json_str, margins_dict):
     raw_sec_map = json.loads(sector_map_json_str)
@@ -1179,18 +1227,12 @@ def scan_sector_performance(sector_map_json_str, margins_dict):
     for hc in hot_candidates:
         c, n, mkt = hc["code"], hc["name"], hc["mkt"]
         ind_cat = ind_map.get(c, "")
-        if not ind_cat or ind_cat in ["電子工業", "其他電子業", "其他"]:
-            if any(k in n for k in ["資", "軟", "網", "雲", "數", "訊", "精誠", "華經"]): ind_cat = "資訊服務與資安軟體"
-            elif any(k in n for k in ["光", "電", "晶", "環", "顯示"]): ind_cat = "光電與電子零組件"
-            else: ind_cat = "利基型科技與電子週邊"
+        if not ind_cat or ind_cat in ["電子工業", "其他"]:
+            ind_cat = "其他未分類"
 
-        target_sec = INDUSTRY_TO_SECTOR_BRIDGE.get(ind_cat)
-        if target_sec and target_sec in sec_map and len(sec_map[target_sec]) < 10:
-            sec_map[target_sec].append([c, f"{n}🔥", mkt])
-            existing_codes.add(c)
-        else:
-            dyn_sec_name = f"🌟 [動態主流] {ind_cat}"
-            extra_ind_buckets.setdefault(dyn_sec_name, []).append([c, f"{n}🔥", mkt])
+        # 動態熱門股只依官方產業別歸類，不硬塞進主題族群，避免污染族群平均
+        dyn_sec_name = f"🌟 [動態主流·官方產業] {ind_cat}"
+        extra_ind_buckets.setdefault(dyn_sec_name, []).append([c, f"{n}🔥", mkt])
 
     for dyn_name, dyn_list in extra_ind_buckets.items():
         if len(dyn_list) >= 2: sec_map[dyn_name] = dyn_list[:8]
@@ -1198,21 +1240,25 @@ def scan_sector_performance(sector_map_json_str, margins_dict):
     tasks = [(sec_name, item[0], item[1], item[2]) for sec_name, s_list in sec_map.items() for item in s_list]
     sector_records = {k: [] for k in sec_map.keys()}
 
+    closes_map = fetch_closes_batch([(t[1], t[3]) for t in tasks])
+
     def _worker(task_item):
         sec_name, code, name, mkt = task_item
-        sub, _ = fetch_kline_df_bypass_ssl(code, mkt, range_str="2mo", verify_official=False)
         snap_it = snap_data.get(code)
-        if sub.empty or len(sub) < 6:
+        closes = closes_map.get(code)
+        if not closes:
+            sub, _ = fetch_kline_df_bypass_ssl(code, mkt, range_str="2mo", verify_official=False)
+            closes = [float(x) for x in sub["Close"].tolist()] if not sub.empty else []
+        if len(closes) < 6:
             if not snap_it: return None
             close_p, chg_1d = snap_it["close"], snap_it["chg_1d_pct"]
             chg_5d, ma20 = chg_1d, close_p
         else:
-            close_p = snap_it["close"] if snap_it else round(float(sub["Close"].iloc[-1]), 2)
-            prev_1d = float(sub["Close"].iloc[-2])
-            prev_5d = float(sub["Close"].iloc[-6])
+            close_p = snap_it["close"] if snap_it else round(closes[-1], 2)
+            prev_1d, prev_5d = closes[-2], closes[-6]
             chg_1d = snap_it["chg_1d_pct"] if snap_it else (round(((close_p - prev_1d) / prev_1d) * 100, 2) if prev_1d > 0 else 0.0)
             chg_5d = round(((close_p - prev_5d) / prev_5d) * 100, 2) if prev_5d > 0 else 0.0
-            ma20 = round(float(sub["Close"].tail(20).mean()), 2) if len(sub) >= 20 else close_p
+            ma20 = round(sum(closes[-20:]) / len(closes[-20:]), 2)
         m_rate = float(margins_dict.get(code, 13.5)) / 100.0
         return sec_name, {
             "代號": code, "名稱": name, "最新收盤(元)": close_p,
@@ -1302,6 +1348,18 @@ def fetch_taifex_foreign_tx_oi_csv(fm_token=""):
     headers = {"User-Agent": "Mozilla/5.0", "Referer": "https://www.taifex.com.tw/cht/3/futContractsDate"}
     now_dt = pd.Timestamp.now()
     try:
+        params = {"dataset": "TaiwanFuturesInstitutionalInvestors", "data_id": "TX", "start_date": (now_dt - pd.Timedelta(days=15)).strftime("%Y-%m-%d")}
+        if fm_token: params["token"] = fm_token
+        r_fm = GLOBAL_HTTP_SESSION.get("https://api.finmindtrade.com/api/v4/data", params=params, timeout=7, verify=False)
+        if r_fm.status_code == 200 and r_fm.json().get("data"):
+            df_f = pd.DataFrame(r_fm.json()["data"])
+            sub = df_f[df_f["institutional_investors"].astype(str).str.contains("外資|Foreign", case=False, na=False)].sort_values("date")
+            if len(sub) >= 2:
+                oi1 = int(float(sub.iloc[-1]["long_open_interest_balance_volume"]) - float(sub.iloc[-1]["short_open_interest_balance_volume"]))
+                oi0 = int(float(sub.iloc[-2]["long_open_interest_balance_volume"]) - float(sub.iloc[-2]["short_open_interest_balance_volume"]))
+                return {"mkt_foreign_oi": oi1, "mkt_foreign_oi_chg": oi1 - oi0}
+    except Exception: pass
+    try:
         sess.get("https://www.taifex.com.tw/cht/3/futContractsDate", headers=headers, timeout=4, verify=False)
         r = sess.post("https://www.taifex.com.tw/cht/3/futContractsDateDown", data={"queryType": "1", "doQuery": "1", "queryStartDate": (now_dt - pd.Timedelta(days=14)).strftime("%Y/%m/%d"), "queryEndDate": now_dt.strftime("%Y/%m/%d"), "commodityId": "TX"}, headers=headers, timeout=7, verify=False)
         if r.status_code == 200 and len(r.content) > 100:
@@ -1318,23 +1376,11 @@ def fetch_taifex_foreign_tx_oi_csv(fm_token=""):
                         s_dts = sorted(d_map.keys())
                         return {"mkt_foreign_oi": d_map[s_dts[-1]], "mkt_foreign_oi_chg": d_map[s_dts[-1]] - d_map[s_dts[-2]]}
     except Exception: pass
-    try:
-        params = {"dataset": "TaiwanFuturesInstitutionalInvestors", "data_id": "TX", "start_date": (now_dt - pd.Timedelta(days=15)).strftime("%Y-%m-%d")}
-        if fm_token: params["token"] = fm_token
-        r_fm = GLOBAL_HTTP_SESSION.get("https://api.finmindtrade.com/api/v4/data", params=params, timeout=7, verify=False)
-        if r_fm.status_code == 200 and r_fm.json().get("data"):
-            df_f = pd.DataFrame(r_fm.json()["data"])
-            sub = df_f[df_f["institutional_investors"].astype(str).str.contains("外資|Foreign", case=False, na=False)].sort_values("date")
-            if len(sub) >= 2:
-                oi1 = int(float(sub.iloc[-1]["long_open_interest_balance_volume"]) - float(sub.iloc[-1]["short_open_interest_balance_volume"]))
-                oi0 = int(float(sub.iloc[-2]["long_open_interest_balance_volume"]) - float(sub.iloc[-2]["short_open_interest_balance_volume"]))
-                return {"mkt_foreign_oi": oi1, "mkt_foreign_oi_chg": oi1 - oi0}
-    except Exception: pass
     return {}
 
 def sync_market_institutional_online(fm_token=""):
     res, now_dt = {}, pd.Timestamp.now()
-    for d_b in range(0, 7):
+    def _spot(d_b):
         qd = (now_dt - pd.Timedelta(days=d_b)).strftime("%Y%m%d")
         try:
             r_sp = GLOBAL_HTTP_SESSION.get(f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate={qd}", timeout=5, verify=False)
@@ -1345,11 +1391,11 @@ def sync_market_institutional_online(fm_token=""):
                     if "外資及陸資" in t and "不含" in t: f_a = v
                     elif "投信" in t: t_a = v
                     elif "自營商" in t: d_a += v
-                res.update({"mkt_spot_foreign": f_a, "mkt_spot_trust": t_a, "mkt_spot_dealer": round(d_a, 2), "mkt_chip_date": qd}); break
-        except Exception: continue
-
-    m_hist = []
-    for d_b in range(0, 12):
+                return d_b, {"mkt_spot_foreign": f_a, "mkt_spot_trust": t_a, "mkt_spot_dealer": round(d_a, 2), "mkt_chip_date": qd}
+        except Exception:
+            pass
+        return d_b, None
+    def _margin(d_b):
         qd = (now_dt - pd.Timedelta(days=d_b)).strftime("%Y%m%d")
         try:
             r_mg = GLOBAL_HTTP_SESSION.get(f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={qd}&selectType=MS", timeout=5, verify=False)
@@ -1362,17 +1408,26 @@ def sync_market_institutional_online(fm_token=""):
                         if "融資金額" in nm: mp, mt = round(float(str(row[4]).replace(",", "")) / 1e5, 2), round(float(str(row[5]).replace(",", "")) / 1e5, 2)
                         elif "融券" in nm and "交易單位" in nm: sp_v, st_v = int(float(str(row[4]).replace(",", ""))), int(float(str(row[5]).replace(",", "")))
                     if mt is not None:
-                        m_hist.append({"mt": mt, "mp": mp, "st": st_v, "sp": sp_v})
-                        if len(m_hist) >= 3: break
-        except Exception: continue
-
+                        return d_b, {"mt": mt, "mp": mp, "st": st_v, "sp": sp_v}
+        except Exception:
+            pass
+        return d_b, None
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        f_spot = [ex.submit(_spot, d) for d in range(0, 7)]
+        f_mg = [ex.submit(_margin, d) for d in range(0, 12)]
+        f_oi = ex.submit(fetch_taifex_foreign_tx_oi_csv, fm_token)
+        spot_res = sorted([f.result() for f in f_spot])
+        mg_res = sorted([f.result() for f in f_mg])
+        oi_res = f_oi.result()
+    for _, v in spot_res:
+        if v: res.update(v); break
+    m_hist = [v for _, v in mg_res if v][:3]
     if m_hist:
         lt = m_hist[0]
         res["mkt_margin_bal"], res["mkt_margin_chg"] = lt["mt"], round(lt["mt"] - lt["mp"], 2)
         res["mkt_margin_chg_3d"] = round(lt["mt"] - m_hist[2]["mp"], 2) if len(m_hist) >= 3 else res["mkt_margin_chg"]
         if lt["st"] is not None: res["mkt_short_bal"], res["mkt_short_chg"] = lt["st"], lt["st"] - lt["sp"]
-
-    res.update(fetch_taifex_foreign_tx_oi_csv(fm_token))
+    res.update(oi_res)
     return res
 
 @st.cache_data(ttl=1800)
