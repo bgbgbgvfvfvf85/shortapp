@@ -302,13 +302,7 @@ def render_back_to_top(enabled=True):
       btn.id = 'back-to-top-btn';
       btn.textContent = '⬆️ 回到頂部';
       btn.style.cssText = 'position:fixed;left:24px;bottom:24px;z-index:999998;padding:10px 16px;border-radius:999px;border:1.5px solid #4A90E2;background:#1A202C;color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);';
-      btn.onclick = function() {{
-        const targets = [doc.querySelector('[data-testid="stAppViewContainer"]'),
-                         doc.querySelector('section.main'),
-                         doc.scrollingElement];
-        targets.forEach(function(t) {{ if (t) t.scrollTo({{top: 0, behavior: 'smooth'}}); }});
-        window.parent.scrollTo({{top: 0, behavior: 'smooth'}});
-      }};
+      btn.setAttribute('onclick', "(function(){{var d=document;var els=d.querySelectorAll('*');for(var i=0;i<els.length;i++){{if(els[i].scrollTop>0){{els[i].scrollTo({{top:0,behavior:'smooth'}});}}}}if(d.scrollingElement)d.scrollingElement.scrollTo({{top:0,behavior:'smooth'}});window.scrollTo({{top:0,behavior:'smooth'}});}})()");
       doc.body.appendChild(btn);
     }})();
     </script>
