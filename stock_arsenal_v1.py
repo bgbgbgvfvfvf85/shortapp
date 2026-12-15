@@ -343,7 +343,8 @@ if cur_tab == 1:
         if not tech["ok"]: st.error(f"無法取得 {selected_code} 資料。"); st.stop()
         close_price, prev_close_p, ma20_price, ma60_price, deduct_price, trade_date = tech["close"], tech.get("prev_close", tech["close"]), tech["ma20"], tech["ma60"], tech["deduct"], tech["date"]
         k_val, d_val, rsi_val, vol_ratio, td_b_cnt, td_s_cnt = tech["K"], tech["D"], tech["rsi"], tech["vol_ratio"], tech["td_buy"], tech["td_sell"]
-        cdp_vals = de.calculate_cdp(tech["high"], tech["low"], close_price)
+        cdp_base = tech.get("cdp_base") or {"date": trade_date, "high": tech["high"], "low": tech["low"], "close": close_price, "applicable": "下個交易日適用"}
+        cdp_vals = de.cdp_from_base(cdp_base)
 
         sel_c2.markdown("<div style='padding-top:10px;'></div>", unsafe_allow_html=True)
         sel_c2.button(f"🧮 帶入【{stock_name} {close_price}元】去算當沖損益 ➔", use_container_width=True, on_click=jump_to_tab2_with_price, args=(close_price,))
@@ -454,7 +455,8 @@ if cur_tab == 1:
                     else: st.caption("近期無重大個股新聞。")
 
             elif sec_item == "📐":
-                st.subheader("📐 下個交易日 AH / NH / NL / AL 當沖支撐壓力四價位")
+                st.subheader(f"📐 AH / NH / NL / AL 當沖支撐壓力四價位（{cdp_base['applicable']}）")
+                st.caption(f"基準日：{cdp_base['date']} 收盤計算｜高 {cdp_base['high']}／低 {cdp_base['low']}／收 {cdp_base['close']}。盤中固定用前一交易日收盤，不會隨即時價格變動。")
                 st.plotly_chart(uc.plot_horizontal_cdp_bar(cdp_vals, close_price, scale=scale, pal=pal), use_container_width=True, theme=None)
 
         _cta(
@@ -536,14 +538,16 @@ elif cur_tab == 3:
             <div class="pillar-card"><div class="pillar-title"><span>🔢 3. 神奇九轉 & 費半相關</span>{'<span class="tag-bull">高連動</span>' if macro['sox_corr_20d'] >= 0.5 else '<span class="tag-neutral">低連動</span>'}</div><div class="pillar-main">{'▲低' + str(taiex['td_buy']) if taiex['td_buy']>0 else ('▼高' + str(taiex['td_sell']) if taiex['td_sell']>0 else '九轉中性')}</div><div class="pillar-sub">- <b>神奇九轉：</b><b>{mkt_td_str}</b><br>- <b>費半指數：</b>{macro['sox_close']:,} ({macro['sox_chg_1d_pct']:+.2f}% / r={macro['sox_corr_20d']})</div></div>
             <div class="pillar-card"><div class="pillar-title"><span>🌡️ 4. 市場廣度(騰落) & 情緒</span>{fg_tag}</div><div class="pillar-main">{breadth_main_str}</div><div class="pillar-sub">- <b>上市櫃上漲佔比：</b><b>{breadth_fg['up_ratio']}%</b> (淨差 {breadth_fg['adl_diff']:+,}家)<br>- <b>CNN 恐懼貪婪：</b><b>{fg_val}</b> / 100</div></div></div>""", unsafe_allow_html=True)
 
-            mkt_cdp = de.calculate_cdp(taiex["high"], taiex["low"], t_close)
+            mkt_base = taiex.get("cdp_base") or {"date": taiex["date"], "high": taiex["high"], "low": taiex["low"], "close": t_close, "applicable": "下個交易日適用"}
+            mkt_cdp = de.cdp_from_base(mkt_base)
             m_chk1, m_chk2, m_chk3 = st.columns(3)
             show_mkt_bb = m_chk1.checkbox("🟣 顯示大盤布林通道", value=True, key="mkt_bb_chk")
             show_mkt_td = m_chk2.checkbox("🔢 顯示大盤神奇九轉 (TD9)", value=True, key="mkt_td_chk")
             show_mkt_cdp = m_chk3.checkbox("📐 疊加明日大盤 AH/NH/NL/AL 四價位線", value=True, key="mkt_cdp_chk")
             st.plotly_chart(uc.plot_universal_kline_chart(taiex["kline_60"], scale, show_bb=show_mkt_bb, show_td=show_mkt_td, show_cdp=show_mkt_cdp, cdp_vals=mkt_cdp, show_volume=False, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
 
-            st.markdown(f"""<div class="metric-card" style="margin-top:8px;"><h4>📐 下個交易日【加權指數 AH / NH / NL / AL 關鍵四價位】</h4>
+            st.markdown(f"""<div class="metric-card" style="margin-top:8px;"><h4>📐 【加權指數 AH / NH / NL / AL 關鍵四價位】（{mkt_base['applicable']}）</h4>
+            - 📅 <b>基準日：</b>{mkt_base['date']} 收盤計算｜高 {mkt_base['high']:,}／低 {mkt_base['low']:,}／收 {mkt_base['close']:,}<br>
             - 🔥 <b>壓力區間：</b>常態反彈壓力 <b>NH {mkt_cdp['NH']:,} 點</b> ｜ 極端突破壓力 <b>AH {mkt_cdp['AH']:,} 點</b><br>
             - 🛡️ <b>支撐區間：</b>常態回檔支撐 <b>NL {mkt_cdp['NL']:,} 點</b> ｜ 極端破底支撐 <b>AL {mkt_cdp['AL']:,} 點</b></div>""", unsafe_allow_html=True)
 
@@ -614,7 +618,7 @@ def render_floating_ai_assistant(active_code, active_name, cfg_obj, quotes_df):
                 tx, bfg = de.fetch_taiex_market_data(), de.fetch_full_market_snapshot_and_breadth(cfg_obj.get("cnn_fear_greed", 34))
                 if tx["ok"]:
                     m_ev = de.evaluate_taiex_market_score(tx, cfg_obj, bfg, tx.get("macro"), BULL_COLOR, BEAR_COLOR, WARN_COLOR)
-                    mc, m_cdp = m_ev["macro"], de.calculate_cdp(tx["high"], tx["low"], tx["close"])
+                    mc, m_cdp = m_ev["macro"], de.cdp_from_base(tx["cdp_base"]) if tx.get("cdp_base") else de.calculate_cdp(tx["high"], tx["low"], tx["close"])
                     prev_idx = tx.get("prev_close", round(tx["close"] - tx["chg"], 1))
                     reply_txt = f"🛡️ **【台股大盤 5 維度快篩（{tx['date']}｜總分 {m_ev['total']}/100）】**\n- **燈號**：**{m_ev['light']}**\n- **最新指數**：**{tx['close']:,} 點**（昨收 **{prev_idx:,} 點** ／ 今日 **{tx['chg']:+} 點** ／ 20MA月線均價 **{tx['ma20']:,} 點**）\n- **匯率與費半**：台幣 **{mc['fx_rate']}**｜費半 **{mc['sox_chg_1d_pct']:+.2f}%**\n- **明日四價位**：壓力 **NH {m_cdp['NH']:,} ／ AH {m_cdp['AH']:,}** ｜ 支撐 **NL {m_cdp['NL']:,} ／ AL {m_cdp['AL']:,}**\n\n{m_ev['summary_action']}"
                 else: reply_txt = "暫時無法取得大盤資料。"
@@ -641,7 +645,7 @@ def render_floating_ai_assistant(active_code, active_name, cfg_obj, quotes_df):
                         if target_c in snap_m: target_n = snap_m[target_c]["name"]
                     n_d = de.fetch_stock_news(target_c, target_n).get("news", [])
                     ev = de.evaluate_three_pillars(t_d, c_d, BULL_COLOR, BEAR_COLOR, WARN_COLOR, tech_60m=t_60, tech_5m=t_5, margin_info=m_d, fund_info=f_d, taiex_info=tx_q, code_str=target_c)
-                    cdp_v, p_c = de.calculate_cdp(t_d["high"], t_d["low"], t_d["close"]), c_d["periods"]
+                    cdp_v, p_c = (de.cdp_from_base(t_d["cdp_base"]) if t_d.get("cdp_base") else de.calculate_cdp(t_d["high"], t_d["low"], t_d["close"])), c_d["periods"]
                     mtf_r = de.evaluate_mtf_resonance(t_d, t_60, t_5, cdp_v, BULL_COLOR, BEAR_COLOR, WARN_COLOR)
                     smart_reasons_txt = de.build_smart_diagnostic_reasons(target_c, target_n, t_d, c_d, m_d, f_d, ev, n_d)
 

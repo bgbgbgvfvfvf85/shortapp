@@ -414,6 +414,24 @@ def calculate_cdp(high, low, close):
     cdp, pt = (high + low + 2 * close) / 4.0, high - low
     return {"AH": round(cdp + pt, 2), "NH": round(2 * cdp - low, 2), "CDP": round(cdp, 2), "NL": round(2 * cdp - high, 2), "AL": round(cdp - pt, 2), "PT": round(pt, 2)}
 
+def get_cdp_base(hist, digits=2):
+    """CDP 基準：固定用最近一個已收盤交易日。
+    盤中（台北時間 13:35 前）最新一筆是未收盤的即時K，改用前一交易日；
+    收盤後或最新一筆不是今天，用最新一筆。"""
+    now_tw = pd.Timestamp.now(tz="Asia/Taipei")
+    idx = -1
+    if len(hist) >= 2 and hist.index[-1].strftime("%Y-%m-%d") == now_tw.strftime("%Y-%m-%d") and (now_tw.hour * 100 + now_tw.minute) < 1335:
+        idx = -2
+    row = hist.iloc[idx]
+    base_date = hist.index[idx].strftime("%Y-%m-%d")
+    applicable = "今日適用" if base_date != now_tw.strftime("%Y-%m-%d") else "下個交易日適用"
+    return {"date": base_date, "high": round(float(row["High"]), digits),
+            "low": round(float(row["Low"]), digits), "close": round(float(row["Close"]), digits),
+            "applicable": applicable}
+
+def cdp_from_base(base):
+    return calculate_cdp(base["high"], base["low"], base["close"])
+
 def clean_holiday_phantom_bars(df_in, is_index=False):
     if df_in.empty: return df_in
     df = df_in[df_in.index.dayofweek < 5].copy()
@@ -657,7 +675,7 @@ def fetch_technical_indicators(code, market_hint="TWSE"):
     hist_60 = hist.tail(60).copy()
     hist_60["DateStr"], hist_60["ShortDate"] = hist_60.index.strftime("%Y-%m-%d"), hist_60.index.strftime("%m-%d")
     return {
-        "ok": True, "date": hist.index[-1].strftime("%Y-%m-%d"), "high": hp, "low": lp, "close": cp, "prev_close": prev_1d,
+        "ok": True, "date": hist.index[-1].strftime("%Y-%m-%d"), "high": hp, "low": lp, "close": cp, "prev_close": prev_1d, "cdp_base": get_cdp_base(hist),
         "chg_1d_pct": chg_1d_pct, "chg_5d_pct": chg_5d_pct, "vol_5d_lots": max(1.0, vol_5d_lots),
         "ma5": round(float(lt["MA5"]), 2) if pd.notna(lt["MA5"]) else cp,
         "ma20": round(float(lt["MA20"]), 2) if pd.notna(lt["MA20"]) else cp,
@@ -836,7 +854,7 @@ def evaluate_three_pillars(tech, chip, bull_c="#FF6B6B", bear_c="#2ECC71", warn_
     kv, dv, macd_osc, rsi = tech["K"], tech["D"], tech["macd_osc"], tech["rsi"]
     chg_1d, chg_5d = tech.get("chg_1d_pct", 0.0), tech.get("chg_5d_pct", 0.0)
     vol_5d_lots = max(1.0, tech.get("vol_5d_lots", 5000.0))
-    cdp_v = calculate_cdp(tech["high"], tech["low"], c)
+    cdp_v = cdp_from_base(tech["cdp_base"]) if tech.get("cdp_base") else calculate_cdp(tech["high"], tech["low"], c)
     is_etf = str(code_str).startswith("00")
     bias20 = round(((c - ma20) / ma20) * 100.0, 2) if ma20 > 0 else 0.0
 
@@ -963,7 +981,7 @@ def evaluate_taiex_market_score(taiex, cfg, breadth_fg, macro_info=None, bull_c=
     foi, foi_chg, m_chg, m_chg3 = int(cfg.get("mkt_foreign_oi", -30000)), int(cfg.get("mkt_foreign_oi_chg", 0)), float(cfg.get("mkt_margin_chg", 0.0)), float(cfg.get("mkt_margin_chg_3d", 0.0))
     up_ratio, fg_score = float(breadth_fg.get("up_ratio", 50.0)), int(breadth_fg.get("fg_score", 50))
     macro = macro_info or {"fx_rate": 32.15, "fx_chg_5d": 0.0, "fx_ma20": 32.15, "sox_close": 5000.0, "sox_chg_1d_pct": 0.0, "sox_ma20": 5000.0, "sox_corr_20d": 0.65}
-    mkt_cdp = calculate_cdp(taiex["high"], taiex["low"], c)
+    mkt_cdp = cdp_from_base(taiex["cdp_base"]) if taiex.get("cdp_base") else calculate_cdp(taiex["high"], taiex["low"], c)
 
     breakdown = []
     fx_c, fx_chg5, fx_m20 = macro["fx_rate"], macro["fx_chg_5d"], macro["fx_ma20"]
@@ -1135,7 +1153,7 @@ def fetch_taiex_market_data():
     return {
         "ok": True, "date": hist.index[-1].strftime("%Y-%m-%d"), "close": cp, "prev_close": pc, "open": op, "chg": round(cp - pc, 1),
         "chg_5d_pct": round(((cp - p5) / p5) * 100.0, 2) if p5 > 0 else 0.0,
-        "high": hp, "low": lp, "ma5": ma5, "ma20": ma20, "ma60": ma60, "bias20": round(((cp - ma20) / ma20) * 100.0, 2) if ma20 > 0 else 0.0,
+        "high": hp, "low": lp, "cdp_base": get_cdp_base(hist, digits=1), "ma5": ma5, "ma20": ma20, "ma60": ma60, "bias20": round(((cp - ma20) / ma20) * 100.0, 2) if ma20 > 0 else 0.0,
         "bb_upper": bbu, "bb_lower": bbd, "bb_status": bb_st, "reclaimed_bb_low": rec_bb,
         "k_pattern_str": " ｜ ".join(k_pats), "has_long_shadow": has_l_sh, "is_bull_engulf": is_eng, "no_new_low": no_nl,
         "td_buy": int(hist["TD_Buy"].iloc[-1]), "td_sell": int(hist["TD_Sell"].iloc[-1]), "K": kv, "D": dv, "prev_K": pkv, "prev_D": pdv, "rsi": rsi14,
