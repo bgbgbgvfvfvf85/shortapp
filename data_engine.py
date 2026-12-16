@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import streamlit as st
 
-ENGINE_VERSION = 5
+ENGINE_VERSION = 6
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -1171,6 +1171,34 @@ def _fetch_twse_daily_rows_fast():
             continue
     return []
 
+
+def _fetch_mis_realtime(snap):
+    """盤中即時報價（證交所 MIS）：批次查詢，覆蓋收盤快照，讓族群排名盤中即時。"""
+    items = [(c, v["mkt"]) for c, v in snap.items() if re.match(r"^\d{4}$", c)]
+    batches = [items[i:i+80] for i in range(0, len(items), 80)]
+    def _one(batch):
+        ex = "|".join(f"{'tse' if m == 'TWSE' else 'otc'}_{c}.tw" for c, m in batch)
+        try:
+            r = GLOBAL_HTTP_SESSION.get("https://mis.twse.com.tw/stock/api/getStockInfo.jsp",
+                params={"ex_ch": ex, "json": "1", "delay": "0"},
+                headers={"User-Agent": "Mozilla/5.0"}, timeout=10, verify=False)
+            return r.json().get("msgArray", []) if r.status_code == 200 else []
+        except Exception:
+            return []
+    out = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for rows in ex.map(_one, batches):
+            for d in rows:
+                code = str(d.get("c", "")).strip()
+                z, y, v = safe_float(d.get("z")), safe_float(d.get("y")), safe_float(d.get("v"))
+                if z <= 0:  # 尚無成交價，用買賣一檔中間價
+                    b = safe_float(str(d.get("b", "")).split("_")[0]); a = safe_float(str(d.get("a", "")).split("_")[0])
+                    z = (b + a) / 2 if b > 0 and a > 0 else y
+                if code and z > 0 and y > 0:
+                    out[code] = {"close": z, "chg_1d_pct": round((z - y) / y * 100, 2),
+                                 "trade_val_yi": round(z * v * 1000 / 1e8, 2), "time": str(d.get("t", ""))}
+    return out
+
 def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
     up_cnt = down_cnt = flat_cnt = 0
     market_snap = {}
@@ -1223,13 +1251,30 @@ def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
                 if close_v > 0:
                     market_snap[code] = {"code": code, "name": name, "mkt": mkt, "close": close_v, "chg_1d_pct": pct_v, "trade_val_yi": round(val_v / 1e8, 2)}
             except Exception: flat_cnt += 1
+    # 盤中（平日 09:00-13:40）改用即時報價，族群排名與漲跌家數即時更新
+    snap_label = max([str(it.get("Date", "")) for _, rows in fetched for it in rows] or [""])
+    try:
+        import datetime as _dt
+        from zoneinfo import ZoneInfo
+        now_tw = _dt.datetime.now(ZoneInfo("Asia/Taipei"))
+        if now_tw.weekday() < 5 and _dt.time(9, 0) <= now_tw.time() < _dt.time(13, 40):
+            rt = _fetch_mis_realtime(market_snap)
+            if len(rt) > 500:
+                for code, q in rt.items():
+                    if code in market_snap: market_snap[code].update(q)
+                up_cnt = sum(1 for v in market_snap.values() if v["chg_1d_pct"] > 0)
+                down_cnt = sum(1 for v in market_snap.values() if v["chg_1d_pct"] < 0)
+                flat_cnt = sum(1 for v in market_snap.values() if v["chg_1d_pct"] == 0)
+                snap_label = now_tw.strftime("%Y%m%d %H:%M") + " 盤中即時"
+    except Exception:
+        pass
     breadth_ok = (up_cnt + down_cnt) > 100
     fg_score = cnn_score if cnn_score is not None else int(fallback_fg)
     fg_source = "CNN自動連線" if cnn_score is not None else "後台校準值"
     return {
         "breadth_ok": breadth_ok, "up_cnt": up_cnt, "down_cnt": down_cnt, "flat_cnt": flat_cnt,
         "adl_diff": up_cnt - down_cnt, "up_ratio": round((up_cnt / max(1, up_cnt + down_cnt)) * 100, 1) if breadth_ok else 50.0,
-        "fg_score": fg_score, "fg_source": fg_source, "market_snap": market_snap, "snap_date": max([str(it.get("Date","")) for _, rows in fetched for it in rows] or [""])
+        "fg_score": fg_score, "fg_source": fg_source, "market_snap": market_snap, "snap_date": snap_label
     }
 
 def fetch_market_breadth_and_fear_greed(fallback_fg=34):
@@ -1304,7 +1349,7 @@ def fetch_closes_batch(stock_list):
             result.update(part)
     return result
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=180)
 def scan_sector_performance(sector_map_json_str, margins_dict):
     raw_sec_map = json.loads(sector_map_json_str)
     sec_map = {k: [[x[0], str(x[1]).replace("🔥", ""), x[2]] for x in v] for k, v in raw_sec_map.items()}
