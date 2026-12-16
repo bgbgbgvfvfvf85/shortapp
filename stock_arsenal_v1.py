@@ -7,7 +7,7 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 import data_engine as de
-if getattr(de, "ENGINE_VERSION", 0) < 3:
+if getattr(de, "ENGINE_VERSION", 0) < 4:
     import importlib as _importlib
     de = _importlib.reload(de)
 import ui_charts as uc
@@ -582,10 +582,10 @@ elif cur_tab == 3:
 
             if sector_rank:
                 # 當天熱門：依近1日為主、近5日為輔排序，只呈現多方前5與空方前5
-                ranked = sorted(sector_rank, key=lambda x: x["近1日平均漲跌(%)"] * 0.6 + x["近5日平均漲跌(%)"] * 0.4, reverse=True)
+                ranked = sorted(sector_rank, key=lambda x: x["近1日平均漲跌(%)"], reverse=True)
                 long5, short5 = ranked[:5], list(reversed(ranked[-5:]))
                 st.markdown("#### 🔥 當天熱門族群：多方前 5 ／ 空方前 5")
-                st.caption("💡 依族群成分股近1日平均漲跌為主、近5日為輔排序。多方前5是今天資金在買的族群，空方前5是今天被賣的族群；完整 32 族排名收在下方展開區。")
+                st.caption(f"📅 族群資料日：{breadth_fg.get('snap_date','')}。💡 依族群成分股當天平均漲跌排序，近5日只作趨勢參考。多方前5是今天資金在買的族群，空方前5是今天被賣的族群；完整 32 族排名收在下方展開區。")
                 def _sec_df(rows):
                     return pd.DataFrame([{"族群": x["族群名稱"], "檔數": x.get("成分股數", ""), "近1日(%)": x["近1日平均漲跌(%)"], "近5日(%)": x["近5日平均漲跌(%)"], "領漲/領跌指標": x.get("近5日領漲指標股", "")} for x in rows])
                 col_long, col_short = st.columns(2)

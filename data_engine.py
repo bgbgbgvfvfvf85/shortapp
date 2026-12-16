@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import streamlit as st
 
-ENGINE_VERSION = 3
+ENGINE_VERSION = 4
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -1141,6 +1141,36 @@ def _fetch_tpex_daily_rows_fast():
     return []
 
 @st.cache_data(ttl=1800)
+
+def _fetch_twse_daily_rows_fast():
+    """證交所 MI_INDEX 每日收盤行情：當天收盤後即更新，取代更新較晚的 openapi STOCK_DAY_ALL。"""
+    import datetime as _dt
+    try:
+        from zoneinfo import ZoneInfo
+        today = _dt.datetime.now(ZoneInfo("Asia/Taipei")).date()
+    except Exception:
+        today = _dt.date.today()
+    for back in range(0, 8):
+        d = today - _dt.timedelta(days=back)
+        try:
+            r = GLOBAL_HTTP_SESSION.get("https://www.twse.com.tw/exchangeReport/MI_INDEX",
+                params={"response": "json", "date": d.strftime("%Y%m%d"), "type": "ALLBUT0999"},
+                headers={"User-Agent": "Mozilla/5.0"}, timeout=10, verify=False)
+            if r.status_code != 200: continue
+            for t in r.json().get("tables", []):
+                rows = t.get("data") or []
+                if len(rows) < 500 or not t.get("fields") or t["fields"][0] != "證券代號": continue
+                out = []
+                for row in rows:
+                    sign = -1.0 if "-" in str(row[9]) else 1.0
+                    out.append({"Code": str(row[0]).strip(), "Name": str(row[1]).strip(),
+                                "ClosingPrice": str(row[8]).replace(",", ""), "Change": sign * safe_float(str(row[10]).replace(",", "")),
+                                "TradeValue": str(row[4]).replace(",", ""), "Date": d.strftime("%Y%m%d")})
+                if len(out) >= 500: return out
+        except Exception:
+            continue
+    return []
+
 def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
     up_cnt = down_cnt = flat_cnt = 0
     market_snap = {}
@@ -1149,6 +1179,10 @@ def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
         ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes", "TPEX", "SecuritiesCompanyCode", "CompanyName", "Close", "Change", "TransactionAmount")
     ]
     def _get_rows(src):
+        if src[1] == "TWSE":
+            fast_rows = _fetch_twse_daily_rows_fast()
+            if fast_rows:
+                return src, fast_rows
         if src[1] == "TPEX":
             fast_rows = _fetch_tpex_daily_rows_fast()
             if fast_rows:
@@ -1195,7 +1229,7 @@ def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
     return {
         "breadth_ok": breadth_ok, "up_cnt": up_cnt, "down_cnt": down_cnt, "flat_cnt": flat_cnt,
         "adl_diff": up_cnt - down_cnt, "up_ratio": round((up_cnt / max(1, up_cnt + down_cnt)) * 100, 1) if breadth_ok else 50.0,
-        "fg_score": fg_score, "fg_source": fg_source, "market_snap": market_snap
+        "fg_score": fg_score, "fg_source": fg_source, "market_snap": market_snap, "snap_date": max([str(it.get("Date","")) for _, rows in fetched for it in rows] or [""])
     }
 
 def fetch_market_breadth_and_fear_greed(fallback_fg=34):
