@@ -20,11 +20,11 @@ DEFAULT_STATES = {
     "target_stock_code": "2330", "w_buy_p": 1410.0, "w_sell_p": 1415.0, "w_lots": 1,
     "dynamic_stock_meta": {}, "close_popover_seq": 0,
     "tab1_master_items": [
+        {"id": "📐", "name": "📐 下個交易日 AH / NH / NL / AL 支撐壓力區間", "show": True},
         {"id": "🕯️", "name": "🕯️ 三週期共振雷達 & K線實戰圖 (日K / 60分K / 5分K)", "show": True},
         {"id": "📊", "name": "📊 法人與資券直方柱狀圖 (近20日視覺化)", "show": True},
         {"id": "📋", "name": "📋 五週期籌碼累計矩陣 & 逐日明細表", "show": True},
         {"id": "📰", "name": "📰 近期市場消息與催化劑雷達", "show": True},
-        {"id": "📐", "name": "📐 下個交易日 AH / NH / NL / AL 支撐壓力區間", "show": True},
     ],
     "ai_chat_history": [{"role": "assistant", "content": "您好！我是戰情室 AI 助手 🤖。請直接問我**「為什麼 00877 這麼弱？」**、**「怎麼看 00406A？」**或**「3167 能買嗎？」**，我會結合官方真實數據與新聞為您剖析原因與操作重點！"}]
 }
@@ -424,72 +424,76 @@ if cur_tab == 1:
             rev_main = f"融資 {margin_info['margin_bal']:,} 張" if margin_info["eligible"] else "🏦 ETF 專區模式"
             rev_sub = f"- <b>融資單日：</b>{fmt_colored_num(margin_info['margin_chg'])} (使用率 {margin_info['margin_util']}%)<br>- <b>融券單日：</b>{fmt_colored_num(margin_info['short_chg'])}" if margin_info["eligible"] else f"- <b>ETF 乖離位階：</b>月線乖離 <b>{bias_etf:+.2f}%</b> (留意外資與散戶融資動向)"
 
-        st.markdown(f"""<div class="pillar-grid">
+        with st.expander("🧭 四維度體檢卡（相對大盤／三週期動能／籌碼／營收）", expanded=False):
+            st.markdown(f"""<div class="pillar-grid">
         <div class="pillar-card"><div class="pillar-title"><span>🛡️ 1. 相對大盤強弱(Alpha) & 均線</span>{t_tag}</div><div class="pillar-main">20MA月線 {ma20_price} 元</div><div class="bar-bg"><div style="width:{t_pct}%; height:100%; background:{BULL_COLOR if t_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>5日相對大盤(Alpha)：</b><b>{eval_res['alpha_5d']:+.2f}%</b> <span style="font-size:11.5px; color:{TEXT_MUTED};">(個股減大盤漲跌)</span><br>- <b>20日扣抵：</b>{deduct_price} 元 ({'助漲' if close_price >= deduct_price else '反壓'})<br>- <b>五日/季線：</b>5MA {tech['ma5']} ／ 60MA {ma60_price} 元</div></div>
         <div class="pillar-card"><div class="pillar-title"><span>⚡ 2. 三週期動能 & 九轉</span>{m_tag}</div><div class="pillar-main">K：{k_val} ｜ D：{d_val}</div><div class="bar-bg"><div style="width:{m_pct}%; height:100%; background:{BULL_COLOR if m_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>60分/5分K 20MA：</b>{tech_60m.get('ma20','-')} ／ {tech_5m.get('ma20','-')} 元<br>- <b>神奇九轉：</b><b>{td_str}</b><br>- <b>量能比：</b>5日均量 <b>{vol_ratio} 倍</b> ｜ RSI {rsi_val}</div></div>
         <div class="pillar-card"><div class="pillar-title"><span>💰 3. 外本比/投本比 & 資券</span>{c_tag}</div><div class="pillar-main">5日 {fmt_colored_num(p_chip[5]['tot'])}</div><div class="bar-bg"><div style="width:{c_pct}%; height:100%; background:{BULL_COLOR if c_pct>=60 else BEAR_COLOR};"></div></div><div class="pillar-sub">- <b>近1日：</b>{fmt_colored_num(p_chip[1]['tot'])} ｜ <b>3日：</b>{fmt_colored_num(p_chip[3]['tot'])}<br>- <b>外資5日持股比增減：</b><b>{fund_info['foreign_hold_chg_5d']:+.2f}%</b><br>- <b>5日資增減：</b>{fmt_colored_num(margin_info['periods'][5]['m_chg'])} (券資比 {margin_info['short_margin_ratio']}%)</div></div>
         <div class="pillar-card"><div class="pillar-title"><span>🚀 4. 營收加速度 / ETF位階</span>{rev_tag}</div><div class="pillar-main">{rev_main}</div><div class="bar-bg"><div style="width:{f_pct}%; height:100%; background:#3498DB;"></div></div><div class="pillar-sub">{rev_sub}<br>- <b>10日/20日法人：</b>{fmt_colored_num(p_chip[10]['tot'])} ／ {fmt_colored_num(p_chip[20]['tot'])}</div></div></div>""", unsafe_allow_html=True)
 
         for sec_item in [x["id"] for x in st.session_state.tab1_master_items if x["show"]]:
-            if sec_item == "🕯️":
-                mtf_res = de.evaluate_mtf_resonance(tech, tech_60m, tech_5m, cdp_vals, BULL_COLOR, BEAR_COLOR, WARN_COLOR)
-                st.markdown(f"##### 🎯 【{selected_code} {stock_name}】日 K × 60 分 K × 5 分 K「三週期多空共振雷達」")
-                st.markdown(f"""<div class="metric-card" style="border-left:5px solid {mtf_res['color']}; margin-bottom:10px;"><div style="font-size:{round(16.5*scale,1)}px; font-weight:bold; color:{mtf_res['color']}; margin-bottom:6px;">{mtf_res['title']}</div><div style="font-size:{round(14*scale,1)}px; color:{TEXT_SUB}; line-height:1.6;">{mtf_res['desc']}</div></div>""", unsafe_allow_html=True)
-                st.dataframe(pd.DataFrame(mtf_res["table"]), use_container_width=True, hide_index=True)
+            _mod_name = next((x["name"] for x in st.session_state.tab1_master_items if x["id"] == sec_item), sec_item)
+            _ctx = st.container() if sec_item == "📐" else st.expander(_mod_name, expanded=False)
+            with _ctx:
+                if sec_item == "🕯️":
+                    mtf_res = de.evaluate_mtf_resonance(tech, tech_60m, tech_5m, cdp_vals, BULL_COLOR, BEAR_COLOR, WARN_COLOR)
+                    st.markdown(f"##### 🎯 【{selected_code} {stock_name}】日 K × 60 分 K × 5 分 K「三週期多空共振雷達」")
+                    st.markdown(f"""<div class="metric-card" style="border-left:5px solid {mtf_res['color']}; margin-bottom:10px;"><div style="font-size:{round(16.5*scale,1)}px; font-weight:bold; color:{mtf_res['color']}; margin-bottom:6px;">{mtf_res['title']}</div><div style="font-size:{round(14*scale,1)}px; color:{TEXT_SUB}; line-height:1.6;">{mtf_res['desc']}</div></div>""", unsafe_allow_html=True)
+                    st.dataframe(pd.DataFrame(mtf_res["table"]), use_container_width=True, hide_index=True)
 
-                c_k1, c_k2, c_k3 = st.columns(3)
-                s_bb = c_k1.checkbox("🟣 顯示布林通道 (±2σ)", True, key="s_bb_chk")
-                s_td = c_k2.checkbox("🔢 顯示神奇九轉 (TD9)", True, key="s_td_chk")
-                s_cdp = c_k3.checkbox("📐 疊加 AH / NH / NL / AL 支撐壓力線", True, key="s_cdp_chk")
-                kt1, kt2, kt3 = st.tabs(["📅 1. 日 K 實戰圖", "⏱️ 2. 60 分 K 波段轉折圖", "⚡ 3. 5 分 K 當沖狙擊圖"])
-                with kt1: st.plotly_chart(uc.plot_universal_kline_chart(tech["kline_60"], scale, s_bb, s_td, s_cdp, cdp_vals, False, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
-                with kt2:
-                    if tech_60m["ok"] and tech_60m["records"]: st.plotly_chart(uc.plot_universal_kline_chart(tech_60m["records"], scale, s_bb, s_td, s_cdp, cdp_vals, True, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
-                    else: st.info("目前暫無該標的之 60 分 K 資料。")
-                with kt3:
-                    if tech_5m["ok"] and tech_5m["records"]: st.plotly_chart(uc.plot_universal_kline_chart(tech_5m["records"], scale, s_bb, s_td, s_cdp, cdp_vals, True, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
-                    else: st.info("目前暫無該標的之 5 分 K 資料。")
+                    c_k1, c_k2, c_k3 = st.columns(3)
+                    s_bb = c_k1.checkbox("🟣 顯示布林通道 (±2σ)", True, key="s_bb_chk")
+                    s_td = c_k2.checkbox("🔢 顯示神奇九轉 (TD9)", True, key="s_td_chk")
+                    s_cdp = c_k3.checkbox("📐 疊加 AH / NH / NL / AL 支撐壓力線", True, key="s_cdp_chk")
+                    kt1, kt2, kt3 = st.tabs(["📅 1. 日 K 實戰圖", "⏱️ 2. 60 分 K 波段轉折圖", "⚡ 3. 5 分 K 當沖狙擊圖"])
+                    with kt1: st.plotly_chart(uc.plot_universal_kline_chart(tech["kline_60"], scale, s_bb, s_td, s_cdp, cdp_vals, False, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
+                    with kt2:
+                        if tech_60m["ok"] and tech_60m["records"]: st.plotly_chart(uc.plot_universal_kline_chart(tech_60m["records"], scale, s_bb, s_td, s_cdp, cdp_vals, True, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
+                        else: st.info("目前暫無該標的之 60 分 K 資料。")
+                    with kt3:
+                        if tech_5m["ok"] and tech_5m["records"]: st.plotly_chart(uc.plot_universal_kline_chart(tech_5m["records"], scale, s_bb, s_td, s_cdp, cdp_vals, True, pal=pal, is_dark=is_dark), use_container_width=True, theme=None)
+                        else: st.info("目前暫無該標的之 5 分 K 資料。")
 
-            elif sec_item == "📊":
-                st.markdown(f"##### 📊 【{selected_code} {stock_name}】近 20 日「法人買賣超 & 資券增減」直方圖")
-                bt1, bt2 = st.tabs(["📊 1. 三大法人買賣超直方圖", "📊 2. 融資融券增減 & 券資比"])
-                with bt1:
-                    if chip["ok"] and chip["daily_table"]: st.plotly_chart(uc.plot_20d_chip_bar_chart(chip["daily_table"], scale, pal=pal), use_container_width=True, theme=None)
-                    else: st.caption("暫無法人買賣超資料。")
-                with bt2:
-                    if margin_info["ok"] and margin_info["daily_table"]: st.plotly_chart(uc.plot_20d_margin_bar_chart(margin_info["daily_table"], scale, pal=pal), use_container_width=True, theme=None)
-                    else: st.info("本標的無融資融券交易資料。")
+                elif sec_item == "📊":
+                    st.markdown(f"##### 📊 【{selected_code} {stock_name}】近 20 日「法人買賣超 & 資券增減」直方圖")
+                    bt1, bt2 = st.tabs(["📊 1. 三大法人買賣超直方圖", "📊 2. 融資融券增減 & 券資比"])
+                    with bt1:
+                        if chip["ok"] and chip["daily_table"]: st.plotly_chart(uc.plot_20d_chip_bar_chart(chip["daily_table"], scale, pal=pal), use_container_width=True, theme=None)
+                        else: st.caption("暫無法人買賣超資料。")
+                    with bt2:
+                        if margin_info["ok"] and margin_info["daily_table"]: st.plotly_chart(uc.plot_20d_margin_bar_chart(margin_info["daily_table"], scale, pal=pal), use_container_width=True, theme=None)
+                        else: st.info("本標的無融資融券交易資料。")
 
-            elif sec_item == "📋":
-                st.markdown(f"##### 🎯 【{selected_code} {stock_name}】五週期籌碼累計總表與逐日明細")
-                tbl1, tbl2, tbl3 = st.tabs(["🎯 1. 五週期累計矩陣", "📋 2. 法人逐日明細", "📋 3. 資券逐日明細"])
-                with tbl1:
-                    p_mg = margin_info["periods"]
-                    m_rows = [{"籌碼主體": lbl, **{f"近 {w} 日": p_chip[w][k] for w in [1, 3, 5, 10, 20]}} for lbl, k in [("🌍 外資買賣超 (張)", "f"), ("🏦 投信買賣超 (張)", "t"), ("🏢 自營商買賣超 (張)", "d"), ("💰 三大法人合計 (張)", "tot")]]
-                    if margin_info["ok"] and margin_info["eligible"]:
-                        m_rows.extend([{"籌碼主體": "📈 融資累計增減 (張)", **{f"近 {w} 日": p_mg[w]["m_chg"] for w in [1, 3, 5, 10, 20]}}, {"籌碼主體": "📉 融券累計增減 (張)", **{f"近 {w} 日": p_mg[w]["s_chg"] for w in [1, 3, 5, 10, 20]}}])
-                    p_cols = ["近 1 日", "近 3 日", "近 5 日", "近 10 日", "近 20 日"]
-                    st.dataframe(pd.DataFrame(m_rows).style.map(style_signed_numbers, subset=p_cols).format({c: "{:+,}" for c in p_cols}), use_container_width=True, hide_index=True)
-                with tbl2:
-                    if chip["ok"] and chip["daily_table"]:
-                        nc = ["外資買賣超(張)", "投信買賣超(張)", "自營商買賣超(張)", "三大法人合計(張)"]
-                        st.dataframe(pd.DataFrame(chip["daily_table"]).style.map(style_signed_numbers, subset=nc).format({c: "{:+,}" for c in nc}), use_container_width=True, hide_index=True)
-                with tbl3:
-                    if margin_info["ok"] and margin_info["daily_table"]:
-                        st.dataframe(pd.DataFrame(margin_info["daily_table"]).style.map(style_signed_numbers, subset=["融資增減(張)", "融券增減(張)"]).format({"融資餘額(張)": "{:,}", "融資增減(張)": "{:+,}", "融資使用率(%)": "{:.2f}%", "融券餘額(張)": "{:,}", "融券增減(張)": "{:+,}", "券資比(%)": "{:.2f}%"}), use_container_width=True, hide_index=True)
+                elif sec_item == "📋":
+                    st.markdown(f"##### 🎯 【{selected_code} {stock_name}】五週期籌碼累計總表與逐日明細")
+                    tbl1, tbl2, tbl3 = st.tabs(["🎯 1. 五週期累計矩陣", "📋 2. 法人逐日明細", "📋 3. 資券逐日明細"])
+                    with tbl1:
+                        p_mg = margin_info["periods"]
+                        m_rows = [{"籌碼主體": lbl, **{f"近 {w} 日": p_chip[w][k] for w in [1, 3, 5, 10, 20]}} for lbl, k in [("🌍 外資買賣超 (張)", "f"), ("🏦 投信買賣超 (張)", "t"), ("🏢 自營商買賣超 (張)", "d"), ("💰 三大法人合計 (張)", "tot")]]
+                        if margin_info["ok"] and margin_info["eligible"]:
+                            m_rows.extend([{"籌碼主體": "📈 融資累計增減 (張)", **{f"近 {w} 日": p_mg[w]["m_chg"] for w in [1, 3, 5, 10, 20]}}, {"籌碼主體": "📉 融券累計增減 (張)", **{f"近 {w} 日": p_mg[w]["s_chg"] for w in [1, 3, 5, 10, 20]}}])
+                        p_cols = ["近 1 日", "近 3 日", "近 5 日", "近 10 日", "近 20 日"]
+                        st.dataframe(pd.DataFrame(m_rows).style.map(style_signed_numbers, subset=p_cols).format({c: "{:+,}" for c in p_cols}), use_container_width=True, hide_index=True)
+                    with tbl2:
+                        if chip["ok"] and chip["daily_table"]:
+                            nc = ["外資買賣超(張)", "投信買賣超(張)", "自營商買賣超(張)", "三大法人合計(張)"]
+                            st.dataframe(pd.DataFrame(chip["daily_table"]).style.map(style_signed_numbers, subset=nc).format({c: "{:+,}" for c in nc}), use_container_width=True, hide_index=True)
+                    with tbl3:
+                        if margin_info["ok"] and margin_info["daily_table"]:
+                            st.dataframe(pd.DataFrame(margin_info["daily_table"]).style.map(style_signed_numbers, subset=["融資增減(張)", "融券增減(張)"]).format({"融資餘額(張)": "{:,}", "融資增減(張)": "{:+,}", "融資使用率(%)": "{:.2f}%", "融券餘額(張)": "{:,}", "融券增減(張)": "{:+,}", "券資比(%)": "{:.2f}%"}), use_container_width=True, hide_index=True)
 
-            elif sec_item == "📰":
-                with st.container(border=True):
-                    st.markdown(f"<div style='font-size:{round(16*scale, 1)}px; font-weight:bold; color:{TEXT_MAIN}; margin-bottom:10px;'>📰 近期市場消息與催化劑雷達：</div>", unsafe_allow_html=True)
-                    if news_data["news"]:
-                        for n in news_data["news"]:
-                            st.markdown(f"""<div class="news-card"><span style="background:#2D3748; color:#63B3ED; padding:2px 6px; border-radius:4px; font-size:{round(12*scale, 1)}px; margin-right:6px;">{n['tag']}</span><span style="color:{TEXT_MUTED}; font-size:{round(12.5*scale, 1)}px; margin-right:8px;">🕒 {n['ago']}</span><a href="{n['link']}" target="_blank" style="color:{TEXT_MAIN}; text-decoration:none; font-weight:500;">{n['title']}</a></div>""", unsafe_allow_html=True)
-                    else: st.caption("近期無重大個股新聞。")
+                elif sec_item == "📰":
+                    with st.container(border=True):
+                        st.markdown(f"<div style='font-size:{round(16*scale, 1)}px; font-weight:bold; color:{TEXT_MAIN}; margin-bottom:10px;'>📰 近期市場消息與催化劑雷達：</div>", unsafe_allow_html=True)
+                        if news_data["news"]:
+                            for n in news_data["news"]:
+                                st.markdown(f"""<div class="news-card"><span style="background:#2D3748; color:#63B3ED; padding:2px 6px; border-radius:4px; font-size:{round(12*scale, 1)}px; margin-right:6px;">{n['tag']}</span><span style="color:{TEXT_MUTED}; font-size:{round(12.5*scale, 1)}px; margin-right:8px;">🕒 {n['ago']}</span><a href="{n['link']}" target="_blank" style="color:{TEXT_MAIN}; text-decoration:none; font-weight:500;">{n['title']}</a></div>""", unsafe_allow_html=True)
+                        else: st.caption("近期無重大個股新聞。")
 
-            elif sec_item == "📐":
-                st.subheader(f"📐 AH / NH / NL / AL 當沖支撐壓力四價位（{cdp_base['applicable']}）")
-                st.caption(f"基準日：{cdp_base['date']} 收盤計算｜高 {cdp_base['high']}／低 {cdp_base['low']}／收 {cdp_base['close']}。盤中固定用前一交易日收盤，不會隨即時價格變動。")
-                st.plotly_chart(uc.plot_horizontal_cdp_bar(cdp_vals, close_price, scale=scale, pal=pal), use_container_width=True, theme=None)
+                elif sec_item == "📐":
+                    st.subheader(f"📐 AH / NH / NL / AL 當沖支撐壓力四價位（{cdp_base['applicable']}）")
+                    st.caption(f"基準日：{cdp_base['date']} 收盤計算｜高 {cdp_base['high']}／低 {cdp_base['low']}／收 {cdp_base['close']}。盤中固定用前一交易日收盤，不會隨即時價格變動。")
+                    st.plotly_chart(uc.plot_horizontal_cdp_bar(cdp_vals, close_price, scale=scale, pal=pal), use_container_width=True, theme=None)
 
         _cta(
             f"💬 想針對【{selected_code} {stock_name}】討論三週期共振買賣點、外本比/投本比籌碼或申請專屬手續費優惠嗎？" if is_public_promo else f"💬 想索取【{selected_code} {stock_name}】今日盤後「關鍵主力分點買賣明細 / 法人研究報告」或討論操作策略嗎？",
