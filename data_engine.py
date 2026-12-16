@@ -36,8 +36,8 @@ DEFAULT_SECTOR_STOCKS_MAP = {
     "6. CPO矽光子與光通訊": [["3450", "聯鈞", "TWSE"], ["3363", "上詮", "TPEX"], ["4979", "華星光", "TPEX"], ["3163", "波若威", "TPEX"], ["6442", "光聖", "TWSE"], ["4977", "眾達-KY", "TWSE"], ["3081", "聯亞", "TPEX"]],
     "7. AI散熱與水冷模組": [["3017", "奇鋐", "TWSE"], ["3324", "雙鴻", "TPEX"], ["3653", "健策", "TWSE"], ["2421", "建準", "TWSE"], ["8996", "高力", "TWSE"], ["3483", "力致", "TPEX"]],
     "8. 高階銅箔基板(CCL)與銅箔": [["2383", "台光電", "TWSE"], ["6274", "台燿", "TPEX"], ["6213", "聯茂", "TWSE"], ["8358", "金居", "TPEX"], ["4989", "榮科", "TWSE"]],
-    "9. PCB硬板與伺服器板": [["2368", "金像電", "TWSE"], ["3044", "健鼎", "TWSE"], ["2313", "華通", "TWSE"], ["3167", "大量", "TWSE"], ["8155", "博智", "TPEX"], ["5439", "高技", "TPEX"]],
-    "10. ABF與IC載板": [["3037", "欣興", "TWSE"], ["3189", "景碩", "TWSE"], ["8046", "南電", "TWSE"], ["4958", "臻鼎-KY", "TWSE"]],
+    "9. PCB硬板、伺服器板與設備": [["2368", "金像電", "TWSE"], ["3044", "健鼎", "TWSE"], ["2313", "華通", "TWSE"], ["3167", "大量", "TWSE"], ["8155", "博智", "TPEX"], ["5439", "高技", "TPEX"]],
+    "10. ABF載板與軟板": [["3037", "欣興", "TWSE"], ["3189", "景碩", "TWSE"], ["8046", "南電", "TWSE"], ["4958", "臻鼎-KY", "TWSE"]],
     "11. AI伺服器與組裝代工": [["2317", "鴻海", "TWSE"], ["2382", "廣達", "TWSE"], ["3231", "緯創", "TWSE"], ["6669", "緯穎", "TWSE"], ["2356", "英業達", "TWSE"], ["2376", "技嘉", "TWSE"], ["2357", "華碩", "TWSE"]],
     "12. ASIC矽智財與IC設計": [["3661", "世芯-KY", "TWSE"], ["3443", "創意", "TWSE"], ["2454", "聯發科", "TWSE"], ["3529", "力旺", "TPEX"], ["6643", "M31", "TPEX"], ["5274", "信驊", "TPEX"], ["3035", "智原", "TWSE"]],
     "13. 800VDC電源與BBU備援電池": [["2308", "台達電", "TWSE"], ["2301", "光寶科", "TWSE"], ["6781", "AES-KY", "TWSE"], ["3211", "順達", "TPEX"], ["4931", "新盛力", "TPEX"], ["6558", "興能高", "TWSE"]],
@@ -46,7 +46,7 @@ DEFAULT_SECTOR_STOCKS_MAP = {
     "16. 石英元件與高速傳輸": [["3042", "晶技", "TWSE"], ["2484", "希華", "TWSE"], ["3221", "台嘉碩", "TPEX"], ["4966", "譜瑞-KY", "TPEX"], ["5269", "祥碩", "TWSE"]],
     "17. 連接器與線材": [["3023", "信邦", "TWSE"], ["3533", "嘉澤", "TWSE"], ["3665", "貿聯-KY", "TWSE"], ["6197", "佳必琪", "TWSE"], ["2392", "正崴", "TWSE"], ["3605", "宏致", "TWSE"], ["3501", "維熹", "TWSE"]],
     "18. 面板與顯示": [["2409", "友達", "TWSE"], ["3481", "群創", "TWSE"], ["6116", "彩晶", "TWSE"], ["8069", "元太", "TPEX"], ["3673", "TPK-KY", "TWSE"]],
-    "19. 資訊服務與資安軟體": [["3029", "零壹", "TWSE"], ["6214", "精誠", "TWSE"], ["2471", "資通", "TWSE"], ["2468", "華經", "TWSE"], ["6112", "邁達特", "TWSE"], ["5203", "訊連", "TWSE"], ["6690", "安碁資訊", "TPEX"], ["3130", "一零四", "TWSE"]],
+    "19. 資訊服務與資安軟體": [["3029", "零壹", "TWSE"], ["6214", "精誠", "TWSE"], ["2471", "資通", "TWSE"], ["2468", "華經", "TWSE"], ["6112", "邁達特", "TWSE"], ["5203", "訊連", "TWSE"], ["6690", "安碁資訊", "TPEX"], ["6183", "關貿", "TWSE"]],
     "20. 軍工與無人機": [["2634", "漢翔", "TWSE"], ["8033", "雷虎", "TWSE"], ["3718", "中光電投控", "TPEX"], ["8222", "寶一", "TWSE"], ["6753", "龍德造船", "TWSE"], ["2630", "亞航", "TWSE"], ["2645", "長榮航太", "TWSE"]],
     "21. 機器人與自動化": [["2359", "所羅門", "TWSE"], ["8374", "羅昇", "TWSE"], ["4576", "大銀微系統", "TWSE"], ["2049", "上銀", "TWSE"], ["1590", "亞德客-KY", "TWSE"], ["2464", "盟立", "TWSE"], ["4585", "達明", "TWSE"], ["6188", "廣明", "TPEX"]],
     "22. 低軌衛星與網通": [["3491", "昇達科", "TPEX"], ["6285", "啟碁", "TWSE"], ["3138", "耀登", "TWSE"], ["4906", "正文", "TWSE"], ["3380", "明泰", "TWSE"], ["2455", "全新", "TWSE"]],
@@ -54,12 +54,20 @@ DEFAULT_SECTOR_STOCKS_MAP = {
     "24. 金融保險": [["2881", "富邦金", "TWSE"], ["2882", "國泰金", "TWSE"], ["2891", "中信金", "TWSE"], ["2886", "兆豐金", "TWSE"], ["2884", "玉山金", "TWSE"], ["2892", "第一金", "TWSE"], ["2885", "元大金", "TWSE"], ["2880", "華南金", "TWSE"]],
     "25. 生技醫療": [["6446", "藥華藥", "TWSE"], ["6472", "保瑞", "TWSE"], ["4743", "合一", "TPEX"], ["6547", "高端疫苗", "TPEX"], ["1795", "美時", "TWSE"], ["4162", "智擎", "TPEX"], ["4105", "東洋", "TPEX"]],
     "26. 觀光餐旅": [["2731", "雄獅", "TWSE"], ["5706", "鳳凰", "TWSE"], ["2727", "王品", "TWSE"], ["2707", "晶華", "TWSE"], ["2734", "易飛網", "TPEX"], ["2753", "八方雲集", "TWSE"], ["1268", "漢來美食", "TPEX"]],
-    "27. 營建與資產": [["2542", "興富發", "TWSE"], ["2501", "國建", "TWSE"], ["2548", "華固", "TWSE"], ["5522", "遠雄", "TWSE"], ["2520", "冠德", "TWSE"], ["5534", "長虹", "TWSE"], ["2504", "國產", "TWSE"]],
+    "27. 營建與資產": [["2542", "興富發", "TWSE"], ["2501", "國建", "TWSE"], ["2548", "華固", "TWSE"], ["5522", "遠雄", "TWSE"], ["2520", "冠德", "TWSE"], ["5534", "長虹", "TWSE"], ["2504", "國產", "TWSE"], ["1101", "台泥", "TWSE"]],
     "28. 航空": [["2610", "華航", "TWSE"], ["2618", "長榮航", "TWSE"], ["6757", "台灣虎航", "TWSE"], ["2646", "星宇航空", "TWSE"]],
     "29. 貨櫃與散裝航運": [["2603", "長榮", "TWSE"], ["2609", "陽明", "TWSE"], ["2615", "萬海", "TWSE"], ["2612", "中航", "TWSE"], ["2606", "裕民", "TWSE"], ["5608", "四維航", "TWSE"], ["2613", "中櫃", "TWSE"]],
-    "30. 塑化與原物料": [["1301", "台塑", "TWSE"], ["1303", "南亞", "TWSE"], ["1326", "台化", "TWSE"], ["6505", "台塑化", "TWSE"], ["1304", "台聚", "TWSE"], ["1314", "中石化", "TWSE"], ["1101", "台泥", "TWSE"]],
+    "30. 塑化與原物料": [["1301", "台塑", "TWSE"], ["1303", "南亞", "TWSE"], ["1326", "台化", "TWSE"], ["6505", "台塑化", "TWSE"], ["1304", "台聚", "TWSE"], ["1314", "中石化", "TWSE"]],
     "31. 鋼鐵與金屬": [["2002", "中鋼", "TWSE"], ["2006", "東和鋼鐵", "TWSE"], ["2027", "大成鋼", "TWSE"], ["2014", "中鴻", "TWSE"], ["2031", "新光鋼", "TWSE"], ["9958", "世紀鋼", "TWSE"], ["2009", "第一銅", "TWSE"], ["1605", "華新", "TWSE"]],
     "32. 汽車與零組件": [["2207", "和泰車", "TWSE"], ["1536", "和大", "TWSE"], ["1319", "東陽", "TWSE"], ["2231", "為升", "TWSE"], ["6605", "帝寶", "TWSE"], ["5309", "系統電", "TPEX"], ["1537", "廣隆", "TWSE"]]
+}
+
+LEGACY_SECTOR_NAMES = {
+    "1. 晶圓代工與先進製程", "2. CoWoS與先進封裝設備", "3. 無塵室與廠務工程", "4. CPO矽光子與光通訊",
+    "5. AI散熱與水冷模組", "6. 高階銅箔基板(CCL)與銅箔", "7. PCB硬板與伺服器板", "8. ABF與IC載板",
+    "9. AI伺服器與組裝代工", "10. ASIC矽智財與IC設計", "11. 800VDC電源與BBU備援電池",
+    "12. TLVR電感與被動元件", "13. 記憶體與控制IC", "14. 石英元件與高速傳輸",
+    "15. 重電電網與綠能儲能", "16. 貨櫃航運與塑化原物料"
 }
 
 TWSE_IND_CODE_MAP = {
@@ -106,7 +114,9 @@ def load_sector_map():
     sec_map = {k: [list(x) for x in v] for k, v in DEFAULT_SECTOR_STOCKS_MAP.items()}
     if os.path.exists(CUSTOM_SECTORS_FILE):
         try:
-            with open(CUSTOM_SECTORS_FILE, "r", encoding="utf-8") as f: sec_map.update(json.load(f))
+            with open(CUSTOM_SECTORS_FILE, "r", encoding="utf-8") as f:
+                for _k, _v in json.load(f).items():
+                    if _k not in LEGACY_SECTOR_NAMES: sec_map[_k] = _v
         except Exception: pass
     return sec_map
 
@@ -1084,6 +1094,50 @@ def fetch_all_stock_industry_map():
                 elif mapped_cat and mapped_cat not in ["電子工業"]: ind_map[c] = mapped_cat
     return ind_map
 
+def _fetch_tpex_daily_rows_fast():
+    """櫃買官方 www 接口抓上櫃每日收盤行情（含精確成交金額），取代慢速 openapi。
+    由今天往回試最近 5 天，第一個有資料的交易日即採用；失敗回傳 [] 由呼叫端備援。"""
+    from datetime import timedelta
+    try:
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Asia/Taipei")).date()
+    except Exception:
+        today = datetime.now().date()
+    for back in range(0, 5):
+        d = today - timedelta(days=back)
+        try:
+            r = GLOBAL_HTTP_SESSION.get(
+                "https://www.tpex.org.tw/www/zh-tw/afterTrading/otc",
+                params={"date": d.strftime("%Y/%m/%d"), "type": "EW", "response": "json"},
+                headers={"Referer": "https://www.tpex.org.tw/"},
+                timeout=6, verify=False)
+            if r.status_code in (403, 429):
+                break
+            if r.status_code != 200:
+                continue
+            tables = r.json().get("tables") or []
+            if not tables:
+                continue
+            rows = tables[0].get("data") or []
+            if len(rows) < 100:
+                continue
+            out = []
+            for row in rows:
+                if len(row) < 9:
+                    continue
+                out.append({
+                    "SecuritiesCompanyCode": str(row[0]).strip(),
+                    "CompanyName": str(row[1]).strip(),
+                    "Close": row[2],
+                    "Change": row[3],
+                    "TransactionAmount": row[8],
+                })
+            if len(out) >= 100:
+                return out
+        except Exception:
+            continue
+    return []
+
 @st.cache_data(ttl=1800)
 def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
     up_cnt = down_cnt = flat_cnt = 0
@@ -1093,6 +1147,10 @@ def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
         ("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes", "TPEX", "SecuritiesCompanyCode", "CompanyName", "Close", "Change", "TransactionAmount")
     ]
     def _get_rows(src):
+        if src[1] == "TPEX":
+            fast_rows = _fetch_tpex_daily_rows_fast()
+            if fast_rows:
+                return src, fast_rows
         try:
             r = GLOBAL_HTTP_SESSION.get(src[0], timeout=10, verify=False)
             return src, (r.json() if r.status_code == 200 else [])
