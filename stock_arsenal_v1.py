@@ -581,12 +581,23 @@ elif cur_tab == 3:
                 sector_rank = de.scan_sector_performance(json.dumps(sector_map_all, ensure_ascii=False), margins_global_map)
 
             if sector_rank:
-                top3_sectors_str = "、".join([f"{s['族群名稱']}(近1日{s['近1日平均漲跌(%)']:+}% / 5日{s['近5日平均漲跌(%)']:+}%)" for s in sector_rank[:3]])
-                st.markdown(f"#### 🔥 台股主流族群強弱總覽（共 {len(sector_rank)} 大族群）")
-                st.caption(f"💡 **族群分類說明：** 固定族群為人工確認的主題分類（半導體供應鏈、資安、軍工、機器人、金融、生技等 32 族）；系統另從全市場抓取今日帶量轉強股，依證交所/櫃買**官方產業別**歸隊並標示 **🔥**，浮現為 **🌟 [動態主流·官方產業]**，不硬塞進主題族群。目前領漲前三強：**{top3_sectors_str}**")
-                df_sec_ov = pd.DataFrame([{"主流族群分類 (含動態浮現次產業)": s["族群名稱"], "成分股數": s.get("成分股數", ""), "近1日平均漲跌(%)": s["近1日平均漲跌(%)"], "近5日(一週)平均漲跌(%)": s["近5日平均漲跌(%)"], "領漲指標股 (🔥代表今日全市場動態入榜)": s.get("近5日領漲指標股", "")} for s in sector_rank])
-                st.dataframe(df_sec_ov.style.map(style_signed_numbers, subset=["近1日平均漲跌(%)", "近5日(一週)平均漲跌(%)"]).format({"近1日平均漲跌(%)": "{:+.2f}%", "近5日(一週)平均漲跌(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True, height=410)
-
+                # 當天熱門：依近1日為主、近5日為輔排序，只呈現多方前5與空方前5
+                ranked = sorted(sector_rank, key=lambda x: x["近1日平均漲跌(%)"] * 0.6 + x["近5日平均漲跌(%)"] * 0.4, reverse=True)
+                long5, short5 = ranked[:5], list(reversed(ranked[-5:]))
+                st.markdown("#### 🔥 當天熱門族群：多方前 5 ／ 空方前 5")
+                st.caption("💡 依族群成分股近1日平均漲跌為主、近5日為輔排序。多方前5是今天資金在買的族群，空方前5是今天被賣的族群；完整 32 族排名收在下方展開區。")
+                def _sec_df(rows):
+                    return pd.DataFrame([{"族群": x["族群名稱"], "檔數": x.get("成分股數", ""), "近1日(%)": x["近1日平均漲跌(%)"], "近5日(%)": x["近5日平均漲跌(%)"], "領漲/領跌指標": x.get("近5日領漲指標股", "")} for x in rows])
+                col_long, col_short = st.columns(2)
+                with col_long:
+                    st.markdown("##### 🟢 多方前 5（今天強）")
+                    st.dataframe(_sec_df(long5).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True)
+                with col_short:
+                    st.markdown("##### 🔴 空方前 5（今天弱）")
+                    st.dataframe(_sec_df(short5).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True)
+                with st.expander(f"📋 展開完整族群排名（共 {len(ranked)} 族）"):
+                    st.dataframe(_sec_df(ranked).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True, height=410)
+                sector_rank = long5 + short5
                 sec_opts = [f"👉 {s['族群名稱']} （{s.get('成分股數','')}｜近1日 {s['近1日平均漲跌(%)']:+.2f}% ｜ 近5日 {s['近5日平均漲跌(%)']:+.2f}%）" for s in sector_rank]
                 chosen_sec = sector_rank[sec_opts.index(st.selectbox("🔎 請選擇想展開查看成分股之主流族群：", sec_opts, index=0))]
 
