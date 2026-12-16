@@ -43,6 +43,12 @@ CARD_BG, CARD_BORDER, SCORE_BOX_BG = pal["CARD_BG"], pal["CARD_BORDER"], pal["SC
 BULL_COLOR, BEAR_COLOR, WARN_COLOR = pal["BULL_COLOR"], pal["BEAR_COLOR"], pal["WARN_COLOR"]
 
 uc.inject_Wait_and_CSS(pal, scale=scale, close_seq=st.session_state.get("close_popover_seq", 0))
+# 原生元件（展開列表、表格外框）跟隨 App 深淺色，避免跟手機系統主題打架忽白忽黑
+st.markdown(f"""<style>
+[data-testid="stExpander"] details {{ background: {CARD_BG} !important; border: 1px solid {CARD_BORDER} !important; border-radius: 10px !important; }}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary p {{ color: {TEXT_MAIN} !important; }}
+[data-testid="stExpander"] [data-testid="stExpanderDetails"] {{ background: {CARD_BG} !important; }}
+</style>""", unsafe_allow_html=True)
 
 top_c1, top_c2 = st.columns([6.8, 3.2])
 top_c1.markdown('<div class="app-main-title">⚡ 個股衍生武器庫 & 短線當沖戰情室</div>', unsafe_allow_html=True)
@@ -55,10 +61,10 @@ with top_c2.expander("⚙️ 顯示設定（切換深淺色 ／ 字體大小）"
 def style_signed_numbers(val):
     try:
         v = float(val)
-        if v > 0: return f"color: {BULL_COLOR}; font-weight: bold; background-color: rgba(255,75,75,0.12);"
-        elif v < 0: return f"color: {BEAR_COLOR}; font-weight: bold; background-color: rgba(46,204,113,0.12);"
+        if v > 0: return "color: #E53E3E; font-weight: bold; background-color: rgba(255,75,75,0.12);"
+        elif v < 0: return "color: #1A9E54; font-weight: bold; background-color: rgba(46,204,113,0.12);"
     except Exception: pass
-    return f"color: {TEXT_SUB};"
+    return ""
 
 def fmt_colored_num(val, unit="張", is_float=False):
     c = BULL_COLOR if val > 0 else (BEAR_COLOR if val < 0 else TEXT_SUB)
