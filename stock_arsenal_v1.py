@@ -2,7 +2,7 @@
 # ⚠️ 【重要防呆提醒】本檔案是：stock_arsenal_v1.py (前端主畫面 v13.2 效能最佳化最終版)
 # 請確認 GitHub 網頁頂端的檔名是 stock_arsenal_v1.py 再貼上！切勿貼錯檔案！
 # ==============================================================================
-import os, re, json
+import os, re, json, html
 from datetime import datetime
 import pandas as pd
 import streamlit as st
@@ -597,26 +597,52 @@ elif cur_tab == 3:
                 long5, short5 = ranked[:5], list(reversed(ranked[-5:]))
                 st.markdown("#### 🔥 當天熱門族群：多方前 5 ／ 空方前 5")
                 st.caption(f"📅 族群資料日：{breadth_fg.get('snap_date','')}。💡 依固定族群成分股當天平均漲跌排序，近5日只作趨勢參考。多方前5是今天資金在買的族群，空方前5是今天被賣的族群；完整排名與今天浮現的熱門產業收在下方展開區。")
-                def _sec_df(rows, weakest=False):
+                def _sec_table(rows, weakest=False, max_height=None):
+                    # 手機優先的族群表：固定欄寬比例 + 自動換行，不用左右滑就看得到全部欄位。
+                    # 原生 dataframe 在窄螢幕會把最右邊欄位裁掉，所以這裡改用 HTML 表格。
+                    def _signed(v):
+                        up_c, dn_c = (BULL_COLOR, BEAR_COLOR) if is_dark else ("#B91C1C", "#15803D")
+                        c = up_c if v > 0 else (dn_c if v < 0 else TEXT_SUB)
+                        return f"<span style='color:{c};font-weight:bold;white-space:nowrap;'>{v:+.2f}%</span>"
                     def _lead(x):
                         stocks = x.get("stocks") or []
-                        if not stocks: return x.get("近5日領漲指標股", "")
+                        if not stocks: return html.escape(str(x.get("近5日領漲指標股", "")))
                         pick = (min if weakest else max)(stocks, key=lambda s: s["近1日漲跌(%)"])
-                        return f"{pick['代號']} {pick['名稱']} ({pick['近1日漲跌(%)']:+.2f}%)"
-                    return pd.DataFrame([{"族群": x["族群名稱"], "檔數": x.get("成分股數", ""), "近1日(%)": x["近1日平均漲跌(%)"], "近5日(%)": x["近5日平均漲跌(%)"], "今天領漲/領跌指標": _lead(x)} for x in rows])
+                        return (f"{html.escape(str(pick['代號']))} {html.escape(str(pick['名稱']))}"
+                                f"<br>{_signed(pick['近1日漲跌(%)'])}")
+                    fs = round(13 * scale, 1)
+                    th = (f"style='padding:6px 4px;text-align:left;color:{TEXT_MUTED};"
+                          f"border-bottom:1px solid {CARD_BORDER};font-size:{fs}px;white-space:nowrap;'")
+                    td = (f"style='padding:6px 4px;vertical-align:top;color:{TEXT_MAIN};"
+                          f"border-bottom:1px solid {CARD_BORDER};font-size:{fs}px;word-break:break-word;'")
+                    body = "".join(
+                        f"<tr><td {td}><b>{html.escape(str(x['族群名稱']))}</b>"
+                        f"<br><span style='color:{TEXT_MUTED};font-size:{round(11.5*scale,1)}px;'>{x.get('成分股數','')} 檔</span></td>"
+                        f"<td {td}>{_signed(x['近1日平均漲跌(%)'])}</td>"
+                        f"<td {td}>{_signed(x['近5日平均漲跌(%)'])}</td>"
+                        f"<td {td}>{_lead(x)}</td></tr>" for x in rows)
+                    wrap = f"max-height:{max_height}px;overflow-y:auto;" if max_height else ""
+                    st.markdown(
+                        f"<div style='{wrap}border:1px solid {CARD_BORDER};border-radius:8px;'>"
+                        f"<table style='width:100%;table-layout:fixed;border-collapse:collapse;'>"
+                        f"<colgroup><col style='width:36%'><col style='width:17%'>"
+                        f"<col style='width:17%'><col style='width:30%'></colgroup>"
+                        f"<thead><tr><th {th}>族群</th><th {th}>今天</th>"
+                        f"<th {th}>近5日</th><th {th}>指標股</th></tr></thead>"
+                        f"<tbody>{body}</tbody></table></div>", unsafe_allow_html=True)
                 col_long, col_short = st.columns(2)
                 with col_long:
                     st.markdown("##### 🟢 多方前 5（今天強）")
-                    st.dataframe(_sec_df(long5).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True)
+                    _sec_table(long5)
                 with col_short:
                     st.markdown("##### 🔴 空方前 5（今天弱）")
-                    st.dataframe(_sec_df(short5, weakest=True).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True)
+                    _sec_table(short5, weakest=True)
                 with st.expander(f"📋 展開完整族群排名（固定族群共 {len(ranked)} 族）"):
-                    st.dataframe(_sec_df(ranked).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True, height=410)
+                    _sec_table(ranked, max_height=410)
                 if dynamic_ranked:
                     with st.expander(f"🌟 今天浮現的熱門產業（{len(dynamic_ranked)} 個，不進多空排名）"):
                         st.caption("這裡只抽今天漲幅與成交金額達門檻、且不在固定族群裡的熱門股，依官方產業歸類。因為只抽熱門股，平均漲幅天生偏高，不能跟固定族群比強弱，也可能與固定族同名；用途是發現今天冒出來的產業與個股。")
-                        st.dataframe(_sec_df(dynamic_ranked).style.map(style_signed_numbers, subset=["近1日(%)", "近5日(%)"]).format({"近1日(%)": "{:+.2f}%", "近5日(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True)
+                        _sec_table(dynamic_ranked)
                 sector_rank = long5 + short5 + dynamic_ranked
                 sec_opts = [f"👉 {s['族群名稱']} （{s.get('成分股數','')}｜近1日 {s['近1日平均漲跌(%)']:+.2f}% ｜ 近5日 {s['近5日平均漲跌(%)']:+.2f}%）" for s in sector_rank]
                 chosen_sec = sector_rank[sec_opts.index(st.selectbox("🔎 請選擇想展開查看成分股之主流族群：", sec_opts, index=0))]
