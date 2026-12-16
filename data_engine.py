@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import streamlit as st
 
-ENGINE_VERSION = 2
+ENGINE_VERSION = 3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 

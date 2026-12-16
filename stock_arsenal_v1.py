@@ -7,7 +7,7 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 import data_engine as de
-if getattr(de, "ENGINE_VERSION", 0) < 2:
+if getattr(de, "ENGINE_VERSION", 0) < 3:
     import importlib as _importlib
     de = _importlib.reload(de)
 import ui_charts as uc
