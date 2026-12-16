@@ -11,6 +11,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import streamlit as st
 
+ENGINE_VERSION = 2
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 GLOBAL_HTTP_SESSION = requests.Session()

@@ -7,6 +7,9 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 import data_engine as de
+if getattr(de, "ENGINE_VERSION", 0) < 2:
+    import importlib as _importlib
+    de = _importlib.reload(de)
 import ui_charts as uc
 
 st.set_page_config(page_title="個股衍生武器庫 & 短線當沖戰情室", page_icon="⚡", layout="wide", initial_sidebar_state="collapsed")
