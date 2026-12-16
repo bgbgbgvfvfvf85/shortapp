@@ -617,7 +617,7 @@ elif cur_tab == 3:
                           f"border-bottom:1px solid {CARD_BORDER};font-size:{fs}px;word-break:break-word;'")
                     body = "".join(
                         f"<tr><td {td}><b>{html.escape(str(x['族群名稱']))}</b>"
-                        f"<br><span style='color:{TEXT_MUTED};font-size:{round(11.5*scale,1)}px;'>{x.get('成分股數','')} 檔</span></td>"
+                        f"<br><span style='color:{TEXT_MUTED};font-size:{round(11.5*scale,1)}px;'>{x.get('成分股數','')}</span></td>"
                         f"<td {td}>{_signed(x['近1日平均漲跌(%)'])}</td>"
                         f"<td {td}>{_signed(x['近5日平均漲跌(%)'])}</td>"
                         f"<td {td}>{_lead(x)}</td></tr>" for x in rows)
