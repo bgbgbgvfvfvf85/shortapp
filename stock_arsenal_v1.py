@@ -288,8 +288,8 @@ is_public_promo, fm_token_str = bool(cfg.get("public_promo_mode", False)), str(c
 # ==========================================
 # 3. 頂部「黃金 3 大分頁導航列」與跨頁跳轉器
 # ==========================================
-cur_tab = st.session_state.active_nav_tab if st.session_state.active_nav_tab in [1, 2, 3] else 1
-for col_n, (t_idx, l_k, u_k, ico, lbl) in zip(st.columns(3), [(1, "lock_tab1", "unlocked_tab1", "🔍", "1. 個股三週期共振雷達"), (2, "lock_tab2", "unlocked_tab2", "🧮", "2. 現沖/隔日沖獲利試算"), (3, "lock_tab4", "unlocked_tab4", "🚦", "3. 大盤籌碼 & 動態主流族群")]):
+cur_tab = st.session_state.active_nav_tab if st.session_state.active_nav_tab in [1, 2, 3, 4] else 1
+for col_n, (t_idx, l_k, u_k, ico, lbl) in zip(st.columns(4), [(1, "lock_tab1", "unlocked_tab1", "🔍", "1. 個股雷達"), (2, "lock_tab2", "unlocked_tab2", "🧮", "2. 當沖試算"), (3, "lock_tab4", "unlocked_tab4", "🚦", "3. 主流族群"), (4, "lock_tab4", "unlocked_tab4", "🌡️", "4. 盤前觀察")]):
     col_n.button(f"{'🔒' if (cfg.get(l_k, False) and not st.session_state[u_k]) else ico} {lbl}", use_container_width=True, type="primary" if cur_tab == t_idx else "secondary", on_click=switch_to_tab, args=(t_idx,))
 
 st.markdown("<hr style='margin-top:4px; margin-bottom:16px; border-color:#2D3748;'>", unsafe_allow_html=True)
@@ -326,7 +326,7 @@ def jump_to_tab1_with_stock(code_str, name_str="", mkt_str="TWSE"):
     st.session_state.target_stock_code, st.session_state.active_nav_tab = c_clean, 1
     st.session_state.close_popover_seq = int(st.session_state.get("close_popover_seq", 0)) + 1
 
-render_back_to_top(enabled=cur_tab in [1, 3])
+render_back_to_top(enabled=cur_tab in [1, 3, 4])
 
 # ------------------------------------------------------------------
 # 【分頁 1：🔍 個股/ETF 三週期共振雷達】
@@ -661,6 +661,84 @@ elif cur_tab == 3:
                 for idx_s, s_it in enumerate(stk_list):
                     b_cols[idx_s % len(b_cols)].button(f"🔍 {s_it['代號']} {s_it['名稱']} ({s_it['近1日漲跌(%)']:+.1f}%)", key=f"sb_{chosen_sec['族群名稱']}_{s_it['代號']}", use_container_width=True, on_click=jump_to_tab1_with_stock, args=(s_it["代號"], s_it["名稱"], s_it.get("_mkt", "TWSE")))
             _cta(m_cta_title, m_cta_btn, cfg["broker_line_url"])
+
+# ------------------------------------------------------------------
+# 【分頁 4：🌡️ 盤前溫度與觀察名單】公開觀察版；後台登入後顯示完整計畫
+# ------------------------------------------------------------------
+elif cur_tab == 4:
+    st.subheader("🌡️ 盤前溫度與觀察名單")
+    _plan = None
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "daytrading_plan.json"), encoding="utf-8") as _f:
+            _plan = json.load(_f)
+    except Exception:
+        _plan = None
+    if not _plan:
+        st.info("盤前觀察資料尚未產生，請稍後再來。")
+    else:
+        _temp = _plan.get("temperature", 50)
+        _stance = _plan.get("stance", "震盪")
+        _td = _plan.get("temp_detail", {})
+        _tcolor = BULL_COLOR if _temp > 65 else (BEAR_COLOR if _temp < 35 else WARN_COLOR)
+        st.caption(f"資料日：{_plan.get('base_date','')} 收盤｜適用交易日：{_plan.get('plan_date','')}｜掃描上市櫃 {_plan.get('universe','')} 檔，排除處置、不能當沖與流動性不足後 {_plan.get('scored','')} 檔進評分")
+        _bias20 = _td.get('bias20') or 0
+        _bias60 = _td.get('bias60') or 0
+        st.markdown(
+            f'<div style="background:{CARD_BG}; border:1px solid {CARD_BORDER}; border-radius:12px; padding:14px 16px; margin-bottom:12px;">'
+            f'<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">'
+            f'<span style="font-size:{round(17*scale,1)}px; font-weight:bold; color:{TEXT_MAIN};">市場溫度 <span style="color:{_tcolor}; font-size:{round(26*scale,1)}px;">{_temp}</span> / 100</span>'
+            f'<span style="font-size:{round(16*scale,1)}px; font-weight:bold; color:{_tcolor};">{_stance}</span></div>'
+            f'<div style="position:relative; height:14px; border-radius:7px; margin:10px 0 6px 0; background:linear-gradient(90deg,#1A9E54 0%,#ECC94B 50%,#E53E3E 100%);">'
+            f'<div style="position:absolute; left:calc({_temp}% - 3px); top:-3px; width:6px; height:20px; background:{TEXT_MAIN}; border-radius:3px;"></div></div>'
+            f'<div style="display:flex; justify-content:space-between; font-size:{round(12*scale,1)}px; color:{TEXT_SUB};"><span>0 偏空</span><span>35</span><span>50</span><span>65</span><span>100 偏多</span></div>'
+            f'<div style="font-size:{round(14*scale,1)}px; color:{TEXT_MAIN}; line-height:1.7; margin-top:8px;">'
+            f"加權指數 {_td.get('taiex',0):,.0f}，月線 {_td.get('ma20',0):,}（{'之上' if _bias20 > 0 else '之下'} {_bias20}%)、季線 {_td.get('ma60',0):,}（{'之上' if _bias60 > 0 else '之下'} {_bias60}%)<br>"
+            f"漲跌家數 {_plan.get('up','')}：{_plan.get('down','')}，上漲比例 {_plan.get('up_ratio','')}%</div></div>",
+            unsafe_allow_html=True)
+        _admin = bool(st.session_state.get("admin_unlocked"))
+        if _admin:
+            st.markdown(f'<div style="background:{SCORE_BOX_BG}; border-left:5px solid {_tcolor}; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:{round(15*scale,1)}px; color:{TEXT_MAIN}; line-height:1.7;">⚔️ <b>作戰指令（後台）</b>：今天{_stance}，主攻{_plan.get("main_side","")}，最多 {_plan.get("max_trades","")} 筆，13:20 前全數平倉。沒觸發不進場、超過追價上限不追、停損不凹。</div>', unsafe_allow_html=True)
+        else:
+            st.caption("以下為量化篩選的觀察名單與入選理由，僅供資訊參考，非投資建議，也不構成買賣推薦。")
+        def _plan_card(c, side):
+            _chg = c.get("chg_pct", 0)
+            _ccolor = BULL_COLOR if _chg > 0 else (BEAR_COLOR if _chg < 0 else TEXT_SUB)
+            _accent = BULL_COLOR if side == "long" else BEAR_COLOR
+            _reasons = "、".join(c.get("reasons") or [])
+            _warns = "；".join(c.get("warnings") or []) or "無"
+            _admin_html = ""
+            if _admin:
+                _chase_lbl = "追價上限" if side == "long" else "追空下限"
+                _admin_html = (f'<div style="background:{SCORE_BOX_BG}; border-radius:8px; padding:8px 10px; margin-top:8px; font-size:{round(14.5*scale,1)}px; color:{TEXT_MAIN}; line-height:1.75;">'
+                               f"🎯 觸發 <b>{c.get('trigger',0):g}</b>｜{_chase_lbl} <b>{c.get('chase_limit',0):g}</b>｜停損 <b>{c.get('stop',0):g}</b>｜停利一 <b>{c.get('tp1',0):g}</b>｜停利二 <b>{c.get('tp2',0):g}</b>｜部位 {c.get('position_mult','')} 倍</div>")
+            st.markdown(
+                f'<div style="background:{CARD_BG}; border:1px solid {CARD_BORDER}; border-left:5px solid {_accent}; border-radius:10px; padding:12px 14px; margin-bottom:10px;">'
+                f'<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">'
+                f'<span style="font-size:{round(17*scale,1)}px; font-weight:bold; color:{TEXT_MAIN};">{c.get("code","")} {html.escape(str(c.get("name","")))}</span>'
+                f'<span style="font-size:{round(15*scale,1)}px; color:{TEXT_MAIN};">分數 <b style="color:{_accent};">{c.get("final_score",0):g}</b></span></div>'
+                f'<div style="font-size:{round(14*scale,1)}px; color:{TEXT_SUB}; margin:2px 0 6px 0;">{html.escape(str(c.get("company_desc") or c.get("industry","")))}｜昨收 {c.get("close",0):g} <span style="color:{_ccolor}; font-weight:bold;">({_chg:+.2f}%)</span>｜成交值 {c.get("value_yi","")} 億｜量比 {c.get("vol_ratio","")} 倍｜RSI {c.get("rsi","")}</div>'
+                f'<div style="font-size:{round(14.5*scale,1)}px; color:{TEXT_MAIN}; line-height:1.7;">📌 {_reasons}</div>'
+                f'<div style="font-size:{round(13.5*scale,1)}px; color:{TEXT_SUB}; line-height:1.65;">參考價位：昨高 {c.get("high",0):g}｜昨低 {c.get("low",0):g}｜20日高 {c.get("hi20",0):g}｜20日低 {c.get("lo20",0):g}｜月線 {c.get("ma20",0):g}</div>'
+                f'<div style="font-size:{round(13.5*scale,1)}px; color:{WARN_COLOR}; line-height:1.65;">⚠️ 注意：{_warns}</div>{_admin_html}</div>',
+                unsafe_allow_html=True)
+            st.button(f"🔍 看 {c.get('code','')} {c.get('name','')} 三週期雷達", key=f"plan_jump_{side}_{c.get('code','')}", on_click=jump_to_tab1_with_stock, args=(c.get("code", ""), c.get("name", ""), c.get("mkt", "TWSE")))
+        _long_tag = "（做多主攻）" if _admin and _plan.get("main_side") == "做多" else ("（降級觀察）" if _admin and _plan.get("main_side") == "做空" else "")
+        _short_tag = "（做空主攻）" if _admin and _plan.get("main_side") == "做空" else ("（降級觀察）" if _admin and _plan.get("main_side") == "做多" else "")
+        st.markdown("##### 🔴 強勢觀察 6 檔" + _long_tag)
+        for _c in _plan.get("longs", []):
+            _plan_card(_c, "long")
+        st.markdown("##### 🟢 弱勢觀察 6 檔" + _short_tag)
+        for _c in _plan.get("shorts", []):
+            _plan_card(_c, "short")
+        _rev = _plan.get("prev_review")
+        if _rev:
+            st.markdown(f"##### 📋 昨日觀察名單回顧（{_rev.get('plan_date','')}）")
+            _rl = "、".join([f"{x['code']} {x['name']} {x['result_pct']:+.2f}%" for x in _rev.get("longs", [])])
+            _rs = "、".join([f"{x['code']} {x['name']} {x['result_pct']:+.2f}%" for x in _rev.get("shorts", [])])
+            st.markdown(f'<div style="background:{CARD_BG}; border:1px solid {CARD_BORDER}; border-radius:10px; padding:12px 14px; font-size:{round(14*scale,1)}px; color:{TEXT_MAIN}; line-height:1.8;">強勢觀察實際漲跌：{_rl}<br>弱勢觀察實際漲跌：{_rs}</div>', unsafe_allow_html=True)
+        st.caption(f"評分方式：站上/跌破5日線與月線、距20日高低點、法人買賣超占成交量、量比、收盤位置；RSI過熱、當沖占比過高、融資偏重扣分。融資資料日 {_plan.get('margin_date','')}。僅供資訊參考，非投資建議。")
+        _cta("📩 老手也會卡的六件事，整理成「交易者六課」。加 LINE 傳「六課」，免費領完整版。", "💬 加 LINE 領六課｜唐銘蔚・群益證券", cfg["broker_line_url"])
+
 
 # ==========================================
 # 4. 右下角懸浮「🤖 AI 戰情助手」Popover
