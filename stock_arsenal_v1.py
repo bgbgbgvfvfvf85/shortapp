@@ -160,17 +160,16 @@ def render_fast_profit_calculator(line_url, is_public_promo=False):
 
                     st.dataframe(pd.DataFrame(rows_5).style.map(style_signed_numbers, subset=["實拿損益", "報酬率"]).format({p_col: "{:g}", "實拿損益": "{:+,.0f}", "報酬率": "{:+.2f}%", "總成本(稅+費)": "{:,.0f}"}), use_container_width=True, hide_index=True, height=365)
 
-    _cta(
-        "🔥 常做短線現沖或隔日沖，想申請更優惠的【VIP 專屬手續費折數】讓獲利價位門檻更低嗎？" if is_public_promo else "⚡ 想索取今日盤後【當沖主力分點進出明細】、或調整您的單日電子交易與資券額度嗎？",
-        "💬 點此私訊專屬營業員：評估交易量與申請【VIP 手續費優惠專案】" if is_public_promo else "💬 點此私訊您的專屬營業員：索取主力分點籌碼與額度調整服務",
-        line_url
-    )
+    _cta("📩 老手也會卡的六件事，整理成「交易者六課」。加 LINE 傳「六課」，免費領完整版。",
+         "💬 加 LINE 領六課｜唐銘蔚・群益證券", line_url)
 
 # ==========================================
 # 2. 營業員永久記憶加密後台與全市場名冊載入
 # ==========================================
 de.init_sample_csvs()
 cfg = de.load_config()
+if "your_line_id" in str(cfg.get("broker_line_url", "")):
+    cfg["broker_line_url"] = "https://line.me/ti/p/N2FouZJdBC"
 sector_map_all = de.load_sector_map()
 df_quotes, df_futures, df_cb = de.read_csv_safely(de.QUOTES_FILE), de.read_csv_safely(de.FUTURES_FILE), de.read_csv_safely(de.CB_FILE)
 margins_global_map = dict(zip(df_futures["代號"].astype(str), df_futures["保證金比例"]))
@@ -204,84 +203,18 @@ with st.sidebar:
         c_a1, c_a2 = st.columns([7, 3])
         c_a1.success("✅ 管理員已解鎖")
         if c_a2.button("登出", use_container_width=True): st.session_state.admin_unlocked = False; st.rerun()
+        st.toggle("👀 預覽公開版（隱藏後台完整計畫）", key="preview_public")
 
         st.subheader("🔐 獨立密碼鎖 & LINE / API 設定")
         new_line = st.text_input("💬 營業員 LINE 連結 (按Enter自動存檔)：", value=cfg["broker_line_url"]).strip()
         if new_line and not new_line.startswith("http"): new_line = "https://" + new_line
-        new_promo = st.checkbox("🌐 切換為「對外開發公版模式（顯示手續費優惠）」", value=bool(cfg.get("public_promo_mode", False)))
-        new_g_key = st.text_input("🤖 Gemini API Key (選填)：", type="password", value=str(cfg.get("gemini_api_key", ""))).strip()
         new_fm = st.text_input("🔑 FinMind Token (選填)：", type="password", value=str(cfg.get("finmind_token", ""))).strip()
         l_t1, p_t1 = st.checkbox("鎖定【分頁 1：個股三週期共振雷達】", value=bool(cfg.get("lock_tab1", False))), st.text_input("分頁 1 密碼：", value=str(cfg.get("pwd_tab1", "VIP888"))).strip()
         l_t2, p_t2 = st.checkbox("鎖定【分頁 2：獲利價位與近五檔試算室】", value=bool(cfg.get("lock_tab2", False))), st.text_input("分頁 2 密碼：", value=str(cfg.get("pwd_tab2", "TICK888"))).strip()
         l_t4, p_t4 = st.checkbox("鎖定【分頁 3：大盤籌碼 & 動態主流族群】", value=bool(cfg.get("lock_tab4", False))), st.text_input("分頁 3 密碼：", value=str(cfg.get("pwd_tab4", "VIP888"))).strip()
 
-        n_vals = {"lock_tab1": bool(l_t1), "pwd_tab1": p_t1, "lock_tab2": bool(l_t2), "pwd_tab2": p_t2, "lock_tab4": bool(l_t4), "pwd_tab4": p_t4, "public_promo_mode": bool(new_promo), "gemini_api_key": new_g_key, "finmind_token": new_fm, "broker_line_url": new_line or cfg["broker_line_url"]}
+        n_vals = {"lock_tab1": bool(l_t1), "pwd_tab1": p_t1, "lock_tab2": bool(l_t2), "pwd_tab2": p_t2, "lock_tab4": bool(l_t4), "pwd_tab4": p_t4, "finmind_token": new_fm, "broker_line_url": new_line or cfg["broker_line_url"]}
         if any(cfg.get(k) != v for k, v in n_vals.items()): cfg.update(n_vals); de.save_config(cfg); st.toast("✅ 設定已自動儲存！")
-
-        st.divider(); st.subheader("🗂️ 自訂熱門族群管理 (支援截圖辨識)")
-        custom_sec_name = st.text_input("1️⃣ 輸入要新增/擴充的族群名稱：", placeholder="例如：17. 機器人與智慧製造")
-        img_up = st.file_uploader("📸 (選填) 上傳看盤截圖自動辨識代號：", type=["png", "jpg", "jpeg"])
-        if img_up and st.button("🔍 點此從截圖 AI 辨識股票代號", use_container_width=True):
-            if not cfg.get("gemini_api_key"): st.warning("⚠️ 請先填入 Gemini API Key！")
-            else:
-                with st.spinner("🤖 正在辨識台股代號..."):
-                    ext_txt = de.extract_stocks_from_image_via_gemini(img_up.getvalue(), img_up.type, cfg["gemini_api_key"])
-                    if ext_txt: st.session_state.ocr_extracted_codes = ext_txt; st.success(f"✅ 辨識成功：{ext_txt}"); st.rerun()
-
-        custom_codes_raw = st.text_area("2️⃣ 輸入成分股代號或名稱：", value=st.session_state.get("ocr_extracted_codes", ""), placeholder="例如：2359, 2049, 4576")
-        if st.button("➕ 儲存並加入此族群", use_container_width=True, type="primary") and custom_sec_name.strip() and custom_codes_raw.strip():
-            parsed_stocks = []
-            for tk in [t.strip() for t in re.split(r"[,\s、，；;]+", custom_codes_raw) if t.strip()]:
-                if tk in code_to_name_map: parsed_stocks.append([tk, code_to_name_map[tk], code_to_mkt_map.get(tk, "TWSE")])
-                elif tk in name_to_code_map: parsed_stocks.append([name_to_code_map[tk], tk, code_to_mkt_map.get(name_to_code_map[tk], "TWSE")])
-                elif re.match(r"^\d{4}$", tk): parsed_stocks.append([tk, tk, "TWSE"])
-            if parsed_stocks:
-                sector_map_all[custom_sec_name.strip()] = parsed_stocks; de.save_sector_map(sector_map_all); de.scan_sector_performance.clear(); st.success(f"🎉 已寫入【{custom_sec_name}】！"); st.rerun()
-
-        if os.path.exists(de.CUSTOM_SECTORS_FILE) and st.button("🔄 還原預設 16 大族群", use_container_width=True):
-            os.remove(de.CUSTOM_SECTORS_FILE); de.scan_sector_performance.clear(); st.rerun()
-
-        st.divider(); st.subheader("🚀 官方名冊與大盤籌碼同步")
-        if st.button("📈 1. 更新上市櫃 2,300+ 檔股票與 ETF 名冊", use_container_width=True):
-            with st.spinner("正在更新上市櫃股票與全品項 ETF..."):
-                ok, msg = de.sync_stock_code_list_online()
-                if ok: st.success(msg); st.rerun()
-        if st.button("🔄 2. 同步期交所 250+ 檔個股期", use_container_width=True):
-            with st.spinner("正在同步個股期與保證金..."):
-                ok, msg = de.sync_taifex_futures_online()
-                if ok: st.success(msg); st.rerun()
-        if st.button("🏛️ 3. 自動同步大盤法人、外資期貨與資券", use_container_width=True, type="primary"):
-            with st.spinner("正在連線證交所與期交所抓取最新數據..."):
-                m_res = de.sync_market_institutional_online(new_fm)
-                if m_res: cfg.update(m_res); de.save_config(cfg); st.success("✅ 同步完成！"); st.rerun()
-
-        st.divider(); st.subheader("🚦 大盤籌碼手動微調校準")
-        with st.form("manual_mkt_calibrate_form"):
-            new_foi = st.number_input("外資台指期未平倉淨額(口)", value=int(cfg["mkt_foreign_oi"]), step=500)
-            new_foi_chg = st.number_input("外資期貨未平倉單日增減(口)", value=int(cfg.get("mkt_foreign_oi_chg", -1420)), step=100)
-            new_sp_f = st.number_input("外資上市現貨買賣超(億)", value=float(cfg.get("mkt_spot_foreign", 159.22)), step=10.0)
-            new_sp_t = st.number_input("投信上市現貨買賣超(億)", value=float(cfg.get("mkt_spot_trust", 118.07)), step=5.0)
-            new_sp_d = st.number_input("自營商上市現貨買賣超(億)", value=float(cfg.get("mkt_spot_dealer", 21.65)), step=5.0)
-            new_mbal = st.number_input("大盤融資餘額(億元)", value=float(cfg.get("mkt_margin_bal", 6233.87)), step=10.0)
-            new_mchg = st.number_input("大盤融資單日增減(億元)", value=float(cfg.get("mkt_margin_chg", -104.93)), step=2.0)
-            new_mchg3 = st.number_input("大盤融資近3日累計增減(億元)", value=float(cfg.get("mkt_margin_chg_3d", -147.13)), step=5.0)
-            new_sbal = st.number_input("大盤融券餘額(張)", value=int(cfg.get("mkt_short_bal", 217708)), step=1000)
-            new_schg = st.number_input("大盤融券單日增減(張)", value=int(cfg.get("mkt_short_chg", 1169)), step=500)
-            new_cnn_fg = st.number_input("CNN 恐懼貪婪備用值 (0~100)", min_value=0, max_value=100, value=int(cfg.get("cnn_fear_greed", 34)), step=1)
-            if st.form_submit_button("💾 儲存手動微調數據", use_container_width=True):
-                cfg.update({"mkt_foreign_oi": int(new_foi), "mkt_foreign_oi_chg": int(new_foi_chg), "mkt_spot_foreign": float(new_sp_f), "mkt_spot_trust": float(new_sp_t), "mkt_spot_dealer": float(new_sp_d), "mkt_margin_bal": float(new_mbal), "mkt_margin_chg": float(new_mchg), "mkt_margin_chg_3d": float(new_mchg3), "mkt_short_bal": int(new_sbal), "mkt_short_chg": int(new_schg), "cnn_fear_greed": int(new_cnn_fg)})
-                de.save_config(cfg); st.success("✅ 已儲存！"); st.rerun()
-
-        st.divider(); st.subheader("💾 雲端設定檔備份與還原")
-        st.download_button("📤 一鍵下載設定檔備份 (.json)", data=json.dumps({"config": cfg, "custom_sectors": sector_map_all}, ensure_ascii=False, indent=2), file_name=f"arsenal_backup_{datetime.now().strftime('%Y%m%d')}.json", mime="application/json", use_container_width=True)
-        up_backup = st.file_uploader("📥 上傳備份檔還原：", type=["json"])
-        if up_backup is not None:
-            try:
-                b_data = json.loads(up_backup.getvalue().decode("utf-8"))
-                if "config" in b_data: de.save_config(b_data["config"])
-                if "custom_sectors" in b_data: de.save_sector_map(b_data["custom_sectors"])
-                st.success("🎉 備份還原成功！"); st.rerun()
-            except Exception as e: st.error(f"還原失敗：{e}")
 
 is_public_promo, fm_token_str = bool(cfg.get("public_promo_mode", False)), str(cfg.get("finmind_token", "")).strip()
 
@@ -495,11 +428,8 @@ if cur_tab == 1:
                     st.caption(f"基準日：{cdp_base['date']} 收盤計算｜高 {cdp_base['high']}／低 {cdp_base['low']}／收 {cdp_base['close']}。盤中固定用前一交易日收盤，不會隨即時價格變動。")
                     st.plotly_chart(uc.plot_horizontal_cdp_bar(cdp_vals, close_price, scale=scale, pal=pal), use_container_width=True, theme=None)
 
-        _cta(
-            f"💬 想針對【{selected_code} {stock_name}】討論三週期共振買賣點、外本比/投本比籌碼或申請專屬手續費優惠嗎？" if is_public_promo else f"💬 想索取【{selected_code} {stock_name}】今日盤後「關鍵主力分點買賣明細 / 法人研究報告」或討論操作策略嗎？",
-            "💬 點此私訊專屬營業員：一對一諮詢與申請專屬手續費折數" if is_public_promo else f"💬 點此私訊您的專屬營業員：索取【{stock_name}】主力分點籌碼與部位健檢",
-            cfg["broker_line_url"]
-        )
+        _cta("📩 這個工具怎麼用最順，整理成一份使用說明書。加 LINE 傳「說明書」，免費領。",
+             "💬 加 LINE 領說明書｜唐銘蔚・群益證券", cfg["broker_line_url"])
 
 # ------------------------------------------------------------------
 # 【分頁 2：🧮 獲利價位試算室】
@@ -548,7 +478,7 @@ elif cur_tab == 3:
             <div style="font-size: {round(19 * scale, 1)}px; font-weight: bold; color: {m_color}; margin-bottom: 8px;">{m_light}</div>
             <div style="font-size: {round(14.2 * scale, 1)}px; color: {TEXT_MAIN}; line-height: 1.7; background: {SCORE_BOX_BG}; padding: 10px 14px; border-radius: 8px; border-left: 4px solid {m_color}; margin-bottom: 8px;">{mkt_eval['summary_action_html']}</div></div>
             <div style="text-align: center; padding: 12px 18px; background: {SCORE_BOX_BG}; border-radius: 10px; border: 1px solid {CARD_BORDER};">
-            <div style="font-size: {round(12.5 * scale, 1)}px; color: {TEXT_MUTED};">大盤動態風向分</div>
+            <div style="font-size: {round(12.5 * scale, 1)}px; color: {TEXT_MUTED};">大盤動態風向分（盤中即時）</div>
             <div style="font-size: {round(32 * scale, 1)}px; font-weight: bold; color: {m_color};">{mkt_total}<span style="font-size:{round(14 * scale, 1)}px; color:{TEXT_SUB};"> / 100</span></div></div></div>""", unsafe_allow_html=True)
 
             with st.expander(f"🧮 點此查看今日大盤【{mkt_total} / 100 分】之 5 大維度動態給分明細表（含匯率活水與費半相關係數權重）"):
@@ -641,6 +571,8 @@ elif cur_tab == 3:
                 with col_short:
                     st.markdown("##### 🔴 空方前 5（今天弱）")
                     _sec_table(short5, weakest=True)
+                _cta("📩 每天整理盤前、盤後日報，熱門族群和重點 5 分鐘看完。加 LINE 傳「日報」，免費領完整版。",
+                     "💬 加 LINE 領日報｜唐銘蔚・群益證券", cfg["broker_line_url"])
                 with st.expander(f"📋 展開完整族群排名（固定族群共 {len(ranked)} 族）"):
                     _sec_table(ranked, max_height=410)
                 if dynamic_ranked:
@@ -660,7 +592,7 @@ elif cur_tab == 3:
                 b_cols = st.columns(min(4, max(1, len(stk_list))))
                 for idx_s, s_it in enumerate(stk_list):
                     b_cols[idx_s % len(b_cols)].button(f"🔍 {s_it['代號']} {s_it['名稱']} ({s_it['近1日漲跌(%)']:+.1f}%)", key=f"sb_{chosen_sec['族群名稱']}_{s_it['代號']}", use_container_width=True, on_click=jump_to_tab1_with_stock, args=(s_it["代號"], s_it["名稱"], s_it.get("_mkt", "TWSE")))
-            _cta(m_cta_title, m_cta_btn, cfg["broker_line_url"])
+            _cta("📩 每天整理盤前、盤後日報，熱門族群和重點 5 分鐘看完。加 LINE 傳「日報」，免費領完整版。", "💬 加 LINE 領日報｜唐銘蔚・群益證券", cfg["broker_line_url"])
 
 # ------------------------------------------------------------------
 # 【分頁 4：🌡️ 盤前溫度與觀察名單】公開觀察版；後台登入後顯示完整計畫
@@ -680,7 +612,7 @@ elif cur_tab == 4:
         _stance = _plan.get("stance", "震盪")
         _td = _plan.get("temp_detail", {})
         _tcolor = BULL_COLOR if _temp > 65 else (BEAR_COLOR if _temp < 35 else WARN_COLOR)
-        st.caption(f"資料日：{_plan.get('base_date','')} 收盤｜適用交易日：{_plan.get('plan_date','')}｜掃描上市櫃 {_plan.get('universe','')} 檔，排除處置、不能當沖與流動性不足後 {_plan.get('scored','')} 檔進評分")
+        st.caption(f"盤前溫度依昨收計算，與第三頁盤中即時風向分是兩套機制，分數不同屬正常。資料日：{_plan.get('base_date','')} 收盤｜適用交易日：{_plan.get('plan_date','')}｜掃描上市櫃 {_plan.get('universe','')} 檔，排除處置、不能當沖與流動性不足後 {_plan.get('scored','')} 檔進評分")
         _bias20 = _td.get('bias20') or 0
         _bias60 = _td.get('bias60') or 0
         st.markdown(
@@ -695,7 +627,7 @@ elif cur_tab == 4:
             f"加權指數 {_td.get('taiex',0):,.0f}，月線 {_td.get('ma20',0):,}（{'之上' if _bias20 > 0 else '之下'} {_bias20}%)、季線 {_td.get('ma60',0):,}（{'之上' if _bias60 > 0 else '之下'} {_bias60}%)<br>"
             f"漲跌家數 {_plan.get('up','')}：{_plan.get('down','')}，上漲比例 {_plan.get('up_ratio','')}%</div></div>",
             unsafe_allow_html=True)
-        _admin = bool(st.session_state.get("admin_unlocked"))
+        _admin = bool(st.session_state.get("admin_unlocked")) and not st.session_state.get("preview_public", False)
         if _admin:
             st.markdown(f'<div style="background:{SCORE_BOX_BG}; border-left:5px solid {_tcolor}; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:{round(15*scale,1)}px; color:{TEXT_MAIN}; line-height:1.7;">⚔️ <b>作戰指令（後台）</b>：今天{_stance}，主攻{_plan.get("main_side","")}，最多 {_plan.get("max_trades","")} 筆，13:20 前全數平倉。沒觸發不進場、超過追價上限不追、停損不凹。</div>', unsafe_allow_html=True)
         else:
@@ -737,7 +669,7 @@ elif cur_tab == 4:
             _rs = "、".join([f"{x['code']} {x['name']} {x['result_pct']:+.2f}%" for x in _rev.get("shorts", [])])
             st.markdown(f'<div style="background:{CARD_BG}; border:1px solid {CARD_BORDER}; border-radius:10px; padding:12px 14px; font-size:{round(14*scale,1)}px; color:{TEXT_MAIN}; line-height:1.8;">強勢觀察實際漲跌：{_rl}<br>弱勢觀察實際漲跌：{_rs}</div>', unsafe_allow_html=True)
         st.caption(f"評分方式：站上/跌破5日線與月線、距20日高低點、法人買賣超占成交量、量比、收盤位置；RSI過熱、當沖占比過高、融資偏重扣分。融資資料日 {_plan.get('margin_date','')}。僅供資訊參考，非投資建議。")
-        _cta("📩 老手也會卡的六件事，整理成「交易者六課」。加 LINE 傳「六課」，免費領完整版。", "💬 加 LINE 領六課｜唐銘蔚・群益證券", cfg["broker_line_url"])
+        _cta("📩 這個工具怎麼用最順，整理成一份使用說明書。加 LINE 傳「說明書」，免費領。", "💬 加 LINE 領說明書｜唐銘蔚・群益證券", cfg["broker_line_url"])
 
 
 # ==========================================
