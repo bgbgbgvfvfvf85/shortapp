@@ -641,8 +641,12 @@ elif cur_tab == 4:
             _admin_html = ""
             if _admin:
                 _chase_lbl = "追價上限" if side == "long" else "追空下限"
+                _mult = float(c.get('position_mult') or 1)
+                _amt_wan = 20 * _mult
+                _lots = (_amt_wan * 10000) / (float(c.get('close') or 1) * 1000)
+                _lots_txt = f"{_lots:.1f} 張" if _lots >= 0.95 else f"約 {_lots:.1f} 張（不足一張）"
                 _admin_html = (f'<div style="background:{SCORE_BOX_BG}; border-radius:8px; padding:8px 10px; margin-top:8px; font-size:{round(14.5*scale,1)}px; color:{TEXT_MAIN}; line-height:1.75;">'
-                               f"🎯 觸發 <b>{c.get('trigger',0):g}</b>｜{_chase_lbl} <b>{c.get('chase_limit',0):g}</b>｜停損 <b>{c.get('stop',0):g}</b>｜停利一 <b>{c.get('tp1',0):g}</b>｜停利二 <b>{c.get('tp2',0):g}</b>｜部位 {c.get('position_mult','')} 倍</div>")
+                               f"🎯 觸發 <b>{c.get('trigger',0):g}</b>｜{_chase_lbl} <b>{c.get('chase_limit',0):g}</b>｜停損 <b>{c.get('stop',0):g}</b>｜停利一 <b>{c.get('tp1',0):g}</b>｜停利二 <b>{c.get('tp2',0):g}</b>｜部位 {_mult:g} 倍（約 {_amt_wan:g} 萬，{_lots_txt}）</div>")
             st.markdown(
                 f'<div style="background:{CARD_BG}; border:1px solid {CARD_BORDER}; border-left:5px solid {_accent}; border-radius:10px; padding:12px 14px; margin-bottom:10px;">'
                 f'<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">'
