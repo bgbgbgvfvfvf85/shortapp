@@ -544,33 +544,25 @@ elif cur_tab == 3:
                         pick = (min if weakest else max)(stocks, key=lambda s: s["近1日漲跌(%)"])
                         return (f"{html.escape(str(pick['代號']))} {html.escape(str(pick['名稱']))}"
                                 f"<br>{_signed(pick['近1日漲跌(%)'])}")
-                    fs = round(13 * scale, 1)
-                    th = (f"style='padding:6px 4px;text-align:left;color:{TEXT_MUTED};"
-                          f"border-bottom:1px solid {CARD_BORDER};font-size:{fs}px;white-space:nowrap;'")
-                    td = (f"style='padding:6px 4px;vertical-align:top;color:{TEXT_MAIN};"
-                          f"border-bottom:1px solid {CARD_BORDER};font-size:{fs}px;word-break:break-word;'")
-                    body = "".join(
-                        f"<tr><td {td}><b>{html.escape(str(x['族群名稱']))}</b>"
-                        f"<br><span style='color:{TEXT_MUTED};font-size:{round(11.5*scale,1)}px;'>{x.get('成分股數','')}</span></td>"
-                        f"<td {td}>{_signed(x['近1日平均漲跌(%)'])}</td>"
-                        f"<td {td}>{_signed(x['近5日平均漲跌(%)'])}</td>"
-                        f"<td {td}>{_lead(x)}</td></tr>" for x in rows)
-                    wrap = f"max-height:{max_height}px;overflow-y:auto;" if max_height else ""
-                    st.markdown(
-                        f"<div style='{wrap}border:1px solid {CARD_BORDER};border-radius:8px;'>"
-                        f"<table style='width:100%;table-layout:fixed;border-collapse:collapse;'>"
-                        f"<colgroup><col style='width:36%'><col style='width:17%'>"
-                        f"<col style='width:17%'><col style='width:30%'></colgroup>"
-                        f"<thead><tr><th {th}>族群</th><th {th}>今天</th>"
-                        f"<th {th}>近5日</th><th {th}>指標股</th></tr></thead>"
-                        f"<tbody>{body}</tbody></table></div>", unsafe_allow_html=True)
-                col_long, col_short = st.columns(2)
-                with col_long:
-                    st.markdown("##### 🟢 多方前 5（今天強）")
-                    _sec_table(long5)
-                with col_short:
-                    st.markdown("##### 🔴 空方前 5（今天弱）")
-                    _sec_table(short5, weakest=True)
+                    def _card(x):
+                        v = x['近1日平均漲跌(%)']
+                        up_c, dn_c = (BULL_COLOR, BEAR_COLOR) if is_dark else ("#B91C1C", "#15803D")
+                        accent = up_c if v > 0 else (dn_c if v < 0 else TEXT_MUTED)
+                        return (f"<div style='background:{CARD_BG};border:1px solid {CARD_BORDER};border-left:5px solid {accent};"
+                                f"border-radius:12px;padding:12px 14px;margin-bottom:10px;'>"
+                                f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:8px;'>"
+                                f"<span style='font-size:{round(17*scale,1)}px;font-weight:800;color:{TEXT_MAIN};'>{html.escape(str(x['族群名稱']))}</span>"
+                                f"<span style='font-size:{round(20*scale,1)}px;font-weight:800;color:{accent};white-space:nowrap;'>{v:+.2f}%</span></div>"
+                                f"<div style='display:flex;justify-content:space-between;gap:8px;margin-top:4px;"
+                                f"font-size:{round(13.5*scale,1)}px;color:{TEXT_MUTED};'>"
+                                f"<span>近5日 {_signed(x['近5日平均漲跌(%)'])}</span>"
+                                f"<span style='text-align:right;'>指標股 {_lead(x).replace('<br>', ' ')}</span></div></div>")
+                    wrap = f"max-height:{max_height}px;overflow-y:auto;padding-right:2px;" if max_height else ""
+                    st.markdown(f"<div style='{wrap}'>" + "".join(_card(x) for x in rows) + "</div>", unsafe_allow_html=True)
+                st.markdown("##### 🔴 多方前 5（今天強）")
+                _sec_table(long5)
+                st.markdown("##### 🟢 空方前 5（今天弱）")
+                _sec_table(short5, weakest=True)
                 _cta("📩 每天整理盤前、盤後日報，熱門族群和重點 5 分鐘看完。加 LINE 傳「日報」，免費領完整版。",
                      "💬 加 LINE 領日報｜唐銘蔚・群益證券", cfg["broker_line_url"])
                 with st.expander(f"📋 展開完整族群排名（固定族群共 {len(ranked)} 族）"):
@@ -637,7 +629,10 @@ elif cur_tab == 4:
             _ccolor = BULL_COLOR if _chg > 0 else (BEAR_COLOR if _chg < 0 else TEXT_SUB)
             _accent = BULL_COLOR if side == "long" else BEAR_COLOR
             _reasons = "、".join(c.get("reasons") or [])
-            _warns = "；".join(c.get("warnings") or []) or "無"
+            _warn_list = list(c.get("warnings") or [])
+            if not _admin:
+                _warn_list = [re.sub(r"，部位縮至[0-9.]+倍", "", w) for w in _warn_list]
+            _warns = "；".join(_warn_list) or "無"
             _admin_html = ""
             if _admin:
                 _chase_lbl = "追價上限" if side == "long" else "追空下限"
