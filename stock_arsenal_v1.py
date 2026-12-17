@@ -646,7 +646,7 @@ elif cur_tab == 4:
                 f'<div style="background:{CARD_BG}; border:1px solid {CARD_BORDER}; border-left:5px solid {_accent}; border-radius:10px; padding:12px 14px; margin-bottom:10px;">'
                 f'<div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">'
                 f'<span style="font-size:{round(17*scale,1)}px; font-weight:bold; color:{TEXT_MAIN};">{c.get("code","")} {html.escape(str(c.get("name","")))}</span>'
-                f'<span style="font-size:{round(15*scale,1)}px; color:{TEXT_MAIN};">分數 <b style="color:{_accent};">{c.get("final_score",0):g}</b></span></div>'
+                f'<span style="font-size:{round(17*scale,1)}px; color:{TEXT_MAIN};">分數 <b style="color:{_accent};">{c.get("final_score",0):g}</b></span></div>'
                 f'<div style="font-size:{round(14*scale,1)}px; color:{TEXT_SUB}; margin:2px 0 6px 0;">{html.escape(str(c.get("company_desc") or c.get("industry","")))}｜昨收 {c.get("close",0):g} <span style="color:{_ccolor}; font-weight:bold;">({_chg:+.2f}%)</span>｜成交值 {c.get("value_yi","")} 億｜量比 {c.get("vol_ratio","")} 倍｜RSI {c.get("rsi","")}</div>'
                 f'<div style="font-size:{round(14.5*scale,1)}px; color:{TEXT_MAIN}; line-height:1.7;">📌 {_reasons}</div>'
                 f'<div style="font-size:{round(13.5*scale,1)}px; color:{TEXT_SUB}; line-height:1.65;">參考價位：昨高 {c.get("high",0):g}｜昨低 {c.get("low",0):g}｜20日高 {c.get("hi20",0):g}｜20日低 {c.get("lo20",0):g}｜月線 {c.get("ma20",0):g}</div>'

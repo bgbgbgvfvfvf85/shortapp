@@ -40,7 +40,7 @@ def inject_Wait_and_CSS(pal, scale=1.05, close_seq=0):
 .block-container {{ max-width: 1260px !important; padding: 3.4rem 2rem 5rem 2rem !important; }}
 section[data-testid="stSidebar"] {{ background-color: {BG_SIDEBAR} !important; color: {TEXT_MAIN} !important; }}
 h1, h2, h3, h4, h5, h6, p, label, .stMarkdown, [data-testid="stCaptionContainer"] {{ color: {TEXT_MAIN} !important; }}
-.stButton > button {{ background-color: {CARD_BG} !important; color: {TEXT_MAIN} !important; border: 1px solid {CARD_BORDER} !important; font-weight: bold !important; white-space: normal !important; line-height: 1.35 !important; padding: 0.45rem 0.7rem !important; min-height: 2.45rem !important; }}
+.stButton > button {{ background-color: {CARD_BG} !important; color: {TEXT_MAIN} !important; border: 1px solid {CARD_BORDER} !important; font-weight: bold !important; white-space: normal !important; line-height: 1.35 !important; padding: 0.7rem 0.7rem !important; min-height: 3rem !important; font-size: 15.5px !important; border-radius: 12px !important; }}
 .stButton > button:hover {{ border-color: #4A90E2 !important; color: #60A5FA !important; }}
 .stButton > button[kind="primary"] {{ background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%) !important; color: #FFFFFF !important; border: 1.5px solid #60A5FA !important; }}
 div[data-testid="stPopover"] {{ position: fixed !important; bottom: 24px !important; right: 24px !important; left: auto !important; width: auto !important; max-width: 150px !important; z-index: 999999 !important; }}
@@ -67,11 +67,11 @@ button[data-baseweb="tab"] p {{ color: {TEXT_MAIN} !important; font-weight: bold
 .app-main-title {{ font-size: {round(21.5 * scale, 1)}px; font-weight: 800; color: {TEXT_MAIN}; margin: 0; }}
 .score-banner {{ background: {BANNER_BG}; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; border: 1px solid #4A90E2; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }}
 .pillar-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax({card_min_w}, 1fr)); gap: 12px; margin-bottom: 16px; }}
-.pillar-card {{ background-color: {CARD_BG}; border-radius: 12px; padding: 14px 15px; border: 1px solid {CARD_BORDER}; box-shadow: 0 2px 6px rgba(0,0,0,0.08); box-sizing: border-box; overflow: hidden; }}
-.pillar-title {{ font-size: {round(13.5 * scale, 1)}px; color: {TEXT_MUTED}; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 600; }}
-.pillar-main {{ font-size: {round(18.5 * scale, 1)}px; font-weight: bold; margin-bottom: 8px; color: {TEXT_MAIN}; word-break: break-word; }}
+.pillar-card {{ background-color: {CARD_BG}; border-radius: 14px; padding: 16px 16px; margin-bottom: 10px; border: 1px solid {CARD_BORDER}; box-shadow: 0 2px 6px rgba(0,0,0,0.08); box-sizing: border-box; overflow: hidden; }}
+.pillar-title {{ font-size: {round(14.5 * scale, 1)}px; color: {TEXT_MUTED}; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 600; }}
+.pillar-main {{ font-size: {round(21 * scale, 1)}px; font-weight: bold; margin-bottom: 8px; color: {TEXT_MAIN}; word-break: break-word; }}
 .bar-bg {{ background-color: {CARD_BORDER}; border-radius: 6px; height: 7px; width: 100%; margin-bottom: 10px; overflow: hidden; }}
-.pillar-sub {{ font-size: {round(13.5 * scale, 1)}px; color: {TEXT_SUB}; line-height: 1.65; }}
+.pillar-sub {{ font-size: {round(14.5 * scale, 1)}px; color: {TEXT_SUB}; line-height: 1.65; }}
 .tag-bull {{ background-color: rgba(231,76,60,0.15); color: {BULL_COLOR}; padding: 2px 8px; border-radius: 4px; font-size: {round(11.5 * scale, 1)}px; font-weight: bold; border: 1px solid {BULL_COLOR}; white-space: nowrap; }}
 .tag-bear {{ background-color: rgba(46,204,113,0.15); color: {BEAR_COLOR}; padding: 2px 8px; border-radius: 4px; font-size: {round(11.5 * scale, 1)}px; font-weight: bold; border: 1px solid {BEAR_COLOR}; white-space: nowrap; }}
 .tag-neutral {{ background-color: rgba(241,196,15,0.15); color: {WARN_COLOR}; padding: 2px 8px; border-radius: 4px; font-size: {round(11.5 * scale, 1)}px; font-weight: bold; border: 1px solid {WARN_COLOR}; white-space: nowrap; }}
