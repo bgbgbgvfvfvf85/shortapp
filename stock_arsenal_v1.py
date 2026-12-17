@@ -677,7 +677,7 @@ elif cur_tab == 4:
 # ==========================================
 @st.fragment
 def render_floating_ai_assistant(active_code, active_name, cfg_obj, quotes_df):
-    with st.popover("🤖 AI 戰情助手"):
+    with st.popover("🤖 AI助手"):
         hd_c1, hd_c2 = st.columns([7.2, 2.8])
         hd_c1.markdown("#### 🤖 隨身 AI 短線戰情助手")
         if hd_c2.button("🗑️清空", key="btn_clr_ai_chat", use_container_width=True):

@@ -43,8 +43,8 @@ h1, h2, h3, h4, h5, h6, p, label, .stMarkdown, [data-testid="stCaptionContainer"
 .stButton > button {{ background-color: {CARD_BG} !important; color: {TEXT_MAIN} !important; border: 1px solid {CARD_BORDER} !important; font-weight: bold !important; white-space: normal !important; line-height: 1.35 !important; padding: 0.45rem 0.7rem !important; min-height: 2.45rem !important; }}
 .stButton > button:hover {{ border-color: #4A90E2 !important; color: #60A5FA !important; }}
 .stButton > button[kind="primary"] {{ background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%) !important; color: #FFFFFF !important; border: 1.5px solid #60A5FA !important; }}
-div[data-testid="stPopover"] {{ position: fixed !important; bottom: 24px !important; right: 24px !important; left: auto !important; width: auto !important; max-width: 220px !important; z-index: 999999 !important; }}
-div[data-testid="stPopover"] > div, div[data-testid="stPopover"] > div > button, div[data-testid="stPopover"] > button {{ width: auto !important; background: linear-gradient(135deg, #00D26A 0%, #009E4F 100%) !important; color: #000000 !important; border-radius: 50px !important; padding: 10px 18px !important; font-size: 15px !important; font-weight: 800 !important; border: 2px solid #FFFFFF !important; box-shadow: 0 6px 20px rgba(0,210,106,0.55) !important; white-space: nowrap !important; }}
+div[data-testid="stPopover"] {{ position: fixed !important; bottom: 24px !important; right: 24px !important; left: auto !important; width: auto !important; max-width: 150px !important; z-index: 999999 !important; }}
+div[data-testid="stPopover"] > div, div[data-testid="stPopover"] > div > button, div[data-testid="stPopover"] > button {{ width: auto !important; background: linear-gradient(135deg, #00D26A 0%, #009E4F 100%) !important; color: #000000 !important; border-radius: 50px !important; padding: 6px 12px !important; font-size: 13px !important; font-weight: 800 !important; border: 2px solid #FFFFFF !important; box-shadow: 0 6px 20px rgba(0,210,106,0.55) !important; white-space: nowrap !important; }}
 div[data-testid="stPopover"] > div > button *, div[data-testid="stPopover"] > button * {{ color: #000000 !important; font-weight: 800 !important; }}
 div[data-baseweb="popover"] > div, div[data-testid="stPopoverBody"] {{ background-color: {CARD_BG} !important; color: {TEXT_MAIN} !important; border: 1.5px solid #4A90E2 !important; border-radius: 14px !important; max-width: 92vw !important; }}
 div[data-testid="stPopoverBody"] h1, div[data-testid="stPopoverBody"] h2, div[data-testid="stPopoverBody"] h3, div[data-testid="stPopoverBody"] h4 {{ font-size: 16px !important; line-height: 1.4 !important; margin: 6px 0 !important; color: {TEXT_MAIN} !important; }}
@@ -58,8 +58,8 @@ div[data-testid="stPopoverBody"] [data-testid="stChatInput"] > div {{ background
 div[data-testid="stPopoverBody"] textarea {{ color: {TEXT_MAIN} !important; -webkit-text-fill-color: {TEXT_MAIN} !important; caret-color: {TEXT_MAIN} !important; }}
 @media (max-width: 768px) {{
     .block-container {{ padding: 2.2rem 0.65rem 5.5rem 0.65rem !important; }}
-    div[data-testid="stPopover"] {{ bottom: 68px !important; right: 14px !important; left: auto !important; width: auto !important; max-width: 185px !important; }}
-    div[data-testid="stPopover"] > div > button, div[data-testid="stPopover"] > button {{ padding: 8px 14px !important; font-size: 13.5px !important; }}
+    div[data-testid="stPopover"] {{ bottom: 68px !important; right: 14px !important; left: auto !important; width: auto !important; max-width: 130px !important; }}
+    div[data-testid="stPopover"] > div > button, div[data-testid="stPopover"] > button {{ padding: 5px 10px !important; font-size: 12.5px !important; }}
 }}
 div[data-baseweb="tab-list"] {{ display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }}
 button[data-baseweb="tab"] {{ white-space: nowrap !important; padding: 0 12px !important; }}
