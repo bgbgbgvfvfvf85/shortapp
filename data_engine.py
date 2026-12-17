@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import streamlit as st
 
-ENGINE_VERSION = 6
+ENGINE_VERSION = 7
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -1172,31 +1172,53 @@ def _fetch_twse_daily_rows_fast():
     return []
 
 
-def _fetch_mis_realtime(snap):
-    """盤中即時報價（證交所 MIS）：批次查詢，覆蓋收盤快照，讓族群排名盤中即時。"""
+def _fetch_intraday_realtime(snap):
+    """盤中即時報價（Yahoo spark meta）：20 檔/請求批次抓現價與量，覆蓋收盤快照。
+    證交所 MIS 盤中常逾時（2026-12-17 實測），改用與收盤序列相同的 spark 來源。
+    漲跌幅以快照的最近收盤價為昨收計算；報價時間不是今天的直接略過。"""
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    today_tw = _dt.datetime.now(ZoneInfo("Asia/Taipei")).date()
     items = [(c, v["mkt"]) for c, v in snap.items() if re.match(r"^\d{4}$", c)]
-    batches = [items[i:i+80] for i in range(0, len(items), 80)]
+    sym_map = {f"{c}.{'TWO' if m == 'TPEX' else 'TW'}": c for c, m in items}
+    syms = list(sym_map.keys())
+    batches = [syms[i:i + 20] for i in range(0, len(syms), 20)]
     def _one(batch):
-        ex = "|".join(f"{'tse' if m == 'TWSE' else 'otc'}_{c}.tw" for c, m in batch)
-        try:
-            r = GLOBAL_HTTP_SESSION.get("https://mis.twse.com.tw/stock/api/getStockInfo.jsp",
-                params={"ex_ch": ex, "json": "1", "delay": "0"},
-                headers={"User-Agent": "Mozilla/5.0"}, timeout=10, verify=False)
-            return r.json().get("msgArray", []) if r.status_code == 200 else []
-        except Exception:
-            return []
+        for host in ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]:
+            try:
+                r = GLOBAL_HTTP_SESSION.get(f"https://{host}/v7/finance/spark",
+                    params={"symbols": ",".join(batch), "range": "5d", "interval": "1d"},
+                    timeout=10, verify=False)
+                if r.status_code != 200:
+                    continue
+                out = {}
+                for item in r.json().get("spark", {}).get("result") or []:
+                    resp = item.get("response") or []
+                    code = sym_map.get(item.get("symbol", ""))
+                    if not resp or not code:
+                        continue
+                    meta = resp[0].get("meta", {})
+                    price = safe_float(meta.get("regularMarketPrice"))
+                    vol = safe_float(meta.get("regularMarketVolume"))
+                    ts = safe_float(meta.get("regularMarketTime"))
+                    prev_close = safe_float(snap.get(code, {}).get("close"))
+                    if price <= 0 or prev_close <= 0 or ts <= 0:
+                        continue
+                    q_date = _dt.datetime.fromtimestamp(ts, ZoneInfo("Asia/Taipei")).date()
+                    if q_date != today_tw:
+                        continue
+                    out[code] = {"close": price,
+                                 "chg_1d_pct": round((price - prev_close) / prev_close * 100, 2),
+                                 "trade_val_yi": round(price * vol / 1e8, 2)}
+                if out:
+                    return out
+            except Exception:
+                continue
+        return {}
     out = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for rows in ex.map(_one, batches):
-            for d in rows:
-                code = str(d.get("c", "")).strip()
-                z, y, v = safe_float(d.get("z")), safe_float(d.get("y")), safe_float(d.get("v"))
-                if z <= 0:  # 尚無成交價，用買賣一檔中間價
-                    b = safe_float(str(d.get("b", "")).split("_")[0]); a = safe_float(str(d.get("a", "")).split("_")[0])
-                    z = (b + a) / 2 if b > 0 and a > 0 else y
-                if code and z > 0 and y > 0:
-                    out[code] = {"close": z, "chg_1d_pct": round((z - y) / y * 100, 2),
-                                 "trade_val_yi": round(z * v * 1000 / 1e8, 2), "time": str(d.get("t", ""))}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for part in ex.map(_one, batches):
+            out.update(part)
     return out
 
 def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
@@ -1258,7 +1280,7 @@ def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
         from zoneinfo import ZoneInfo
         now_tw = _dt.datetime.now(ZoneInfo("Asia/Taipei"))
         if now_tw.weekday() < 5 and _dt.time(9, 0) <= now_tw.time() < _dt.time(13, 40):
-            rt = _fetch_mis_realtime(market_snap)
+            rt = _fetch_intraday_realtime(market_snap)
             if len(rt) > 500:
                 for code, q in rt.items():
                     if code in market_snap: market_snap[code].update(q)
@@ -1266,6 +1288,8 @@ def fetch_full_market_snapshot_and_breadth(fallback_fg=34):
                 down_cnt = sum(1 for v in market_snap.values() if v["chg_1d_pct"] < 0)
                 flat_cnt = sum(1 for v in market_snap.values() if v["chg_1d_pct"] == 0)
                 snap_label = now_tw.strftime("%Y%m%d %H:%M") + " 盤中即時"
+            else:
+                snap_label = snap_label + "（最近收盤，即時抓取失敗）"
     except Exception:
         pass
     breadth_ok = (up_cnt + down_cnt) > 100
