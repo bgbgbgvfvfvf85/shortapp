@@ -314,26 +314,17 @@ if cur_tab == 1:
         sel_c2.markdown("<div style='padding-top:10px;'></div>", unsafe_allow_html=True)
         sel_c2.button(f"🧮 帶入【{stock_name} {close_price}元】去算當沖損益 ➔", use_container_width=True, on_click=jump_to_tab2_with_price, args=(close_price,))
 
-        with st.expander("🎛️ 點此展開【自訂版面模組順序 & 顯示開關】（可點 ⬆️ / ⬇️ 自由上下移動板塊）"):
-            for i, m_item in enumerate(st.session_state.tab1_master_items):
-                mc1, mc2, mc3, mc4 = st.columns([0.8, 6.8, 1.2, 1.2])
-                mc1.checkbox("顯示", value=m_item["show"], key=f"mod_chk_{m_item['id']}", label_visibility="collapsed", on_change=_toggle_mod, args=(i,))
-                mc2.markdown(f"<div style='padding-top:6px; font-weight:bold; color:{TEXT_MAIN if m_item['show'] else TEXT_MUTED};'>第 {i+1} 順位：{m_item['name']}</div>", unsafe_allow_html=True)
-                mc3.button("⬆️ 上移", key=f"mod_up_{m_item['id']}", disabled=(i == 0), use_container_width=True, on_click=_move_mod, args=(i, -1))
-                mc4.button("⬇️ 下移", key=f"mod_dn_{m_item['id']}", disabled=(i == len(st.session_state.tab1_master_items) - 1), use_container_width=True, on_click=_move_mod, args=(i, 1))
-            st.button("🔄 恢復預設順序與全部顯示", use_container_width=True, on_click=_reset_mod)
-
         eval_res = de.evaluate_three_pillars(tech, chip, BULL_COLOR, BEAR_COLOR, WARN_COLOR, tech_60m=tech_60m, tech_5m=tech_5m, margin_info=margin_info, fund_info=fund_info, taiex_info=taiex_quick, code_str=selected_code)
         alpha_lbl = f"比大盤強 {eval_res['alpha_1d']:+.2f}%" if eval_res['alpha_1d'] >= 0 else f"比大盤弱 {eval_res['alpha_1d']:+.2f}%"
-        st.subheader(f"📊 【{selected_code} {stock_name}】機構級四維度共振體檢 & 實戰總結論")
+        st.subheader(f"📊 {selected_code} {stock_name}")
         st.markdown(f"<p style='font-size:{round(14*scale,1)}px; color:{TEXT_MUTED}; margin-top:-10px;'>📅 <b>最新有效交易日：{trade_date}</b> ｜ 最新現價：<b>{close_price} 元</b>（昨收 <b>{prev_close_p} 元</b> ／ 單日 <b>{tech['chg_1d_pct']:+.2f}%</b> ／ <b>{alpha_lbl}</b>） ｜ 20MA月線均價：<b>{ma20_price} 元</b> ｜ 市場：<b>{'上市' if market_hint=='TWSE' else '上櫃'}</b></p>", unsafe_allow_html=True)
 
         st.markdown(f"""<div class="score-banner"><div style="flex:1; min-width:240px;">
-        <div style="font-size:{round(13.5*scale,1)}px; color:{TEXT_MUTED}; margin-bottom:4px;">🎯 系統機構級實戰總結論（綜合相對大盤強弱、三週期分K、投本比/外本比與 AH/NH/NL/AL 價位）</div>
+        <div style="font-size:{round(13.5*scale,1)}px; color:{TEXT_MUTED}; margin-bottom:4px;">🎯 結論</div>
         <div style="font-size:{round(19*scale,1)}px; font-weight:bold; color:{eval_res['v_color']}; margin-bottom:8px;">{eval_res['verdict']}</div>
         <div style="font-size:{round(14.2*scale,1)}px; line-height:1.7; background:{SCORE_BOX_BG}; padding:10px 14px; border-radius:8px; border-left:4px solid {eval_res['v_color']};">{eval_res['v_desc_html']}</div></div>
         <div style="text-align:center; padding:12px 18px; background:{SCORE_BOX_BG}; border-radius:10px; border:1px solid {CARD_BORDER};">
-        <div style="font-size:{round(12.5*scale,1)}px; color:{TEXT_MUTED};">機構量化總分</div>
+        <div style="font-size:{round(12.5*scale,1)}px; color:{TEXT_MUTED};">結論分數</div>
         <div style="font-size:{round(32*scale,1)}px; font-weight:bold; color:{eval_res['v_color']};">{eval_res['total']}<span style="font-size:{round(14*scale,1)}px; color:{TEXT_SUB};"> / 100</span></div></div></div>""", unsafe_allow_html=True)
 
         with st.expander(f"🧮 點此查看【{stock_name} {eval_res['total']} / 100 分】之 4 大維度動態給分明細表"):
@@ -575,13 +566,21 @@ elif cur_tab == 3:
                 sec_opts = [f"👉 {s['族群名稱']} （{s.get('成分股數','')}｜近1日 {s['近1日平均漲跌(%)']:+.2f}% ｜ 近5日 {s['近5日平均漲跌(%)']:+.2f}%）" for s in sector_rank]
                 chosen_sec = sector_rank[sec_opts.index(st.selectbox("🔎 請選擇想展開查看成分股之主流族群：", sec_opts, index=0))]
 
-                st.markdown(f"##### 📋 【{chosen_sec['族群名稱']}】成分股報價與位階清單（標示 🔥 為今日全市場爆量強勢自動歸入該族群之新星）")
-                df_stk = pd.DataFrame([{k: v for k, v in it.items() if not str(k).startswith("_")} for it in chosen_sec["stocks"]])
-                st.dataframe(df_stk.style.map(style_signed_numbers, subset=["近1日漲跌(%)", "近5日漲跌(%)"]).format({"最新收盤(元)": "{:.2f}", "月線(20MA)": "{:.2f}", "近1日漲跌(%)": "{:+.2f}%", "近5日漲跌(%)": "{:+.2f}%"}), use_container_width=True, hide_index=True)
+                st.markdown(f"##### 📋 【{chosen_sec['族群名稱']}】成分股")
+                _stk_cards = ""
+                for it in chosen_sec["stocks"]:
+                    _v = it.get("近1日漲跌(%)", 0) or 0
+                    _acc = BULL_COLOR if _v > 0 else (BEAR_COLOR if _v < 0 else TEXT_MUTED)
+                    _stk_cards += (f"<div style='background:{CARD_BG};border:1px solid {CARD_BORDER};border-left:5px solid {_acc};border-radius:12px;padding:10px 14px;margin-bottom:8px;'>"
+                                   f"<div style='display:flex;justify-content:space-between;align-items:baseline;gap:8px;'>"
+                                   f"<span style='font-size:{round(16*scale,1)}px;font-weight:800;color:{TEXT_MAIN};'>{html.escape(str(it.get('代號','')))} {html.escape(str(it.get('名稱','')))}</span>"
+                                   f"<span style='font-size:{round(18*scale,1)}px;font-weight:800;color:{_acc};'>{_v:+.2f}%</span></div>"
+                                   f"<div style='font-size:{round(13.5*scale,1)}px;color:{TEXT_MUTED};margin-top:2px;'>收盤 {it.get('最新收盤(元)','-')}｜近5日 {it.get('近5日漲跌(%)',0):+.2f}%｜月線 {it.get('月線(20MA)','-')}</div></div>")
+                st.markdown(_stk_cards, unsafe_allow_html=True)
 
-                st.markdown("###### 👆 點擊下方任一成分股按鈕，立即跳轉【分頁 1】查看三週期共振與 4 維度機構評分：")
+                st.markdown("###### 👆 點成分股看個股雷達：")
                 stk_list = chosen_sec["stocks"]
-                b_cols = st.columns(min(4, max(1, len(stk_list))))
+                b_cols = st.columns(2)
                 for idx_s, s_it in enumerate(stk_list):
                     b_cols[idx_s % len(b_cols)].button(f"🔍 {s_it['代號']} {s_it['名稱']} ({s_it['近1日漲跌(%)']:+.1f}%)", key=f"sb_{chosen_sec['族群名稱']}_{s_it['代號']}", use_container_width=True, on_click=jump_to_tab1_with_stock, args=(s_it["代號"], s_it["名稱"], s_it.get("_mkt", "TWSE")))
             _cta("📩 每天整理盤前、盤後日報，熱門族群和重點 5 分鐘看完。加 LINE 傳「日報」，免費領完整版。", "💬 加 LINE 領日報｜唐銘蔚・群益證券", cfg["broker_line_url"])
