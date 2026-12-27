@@ -563,8 +563,9 @@ elif cur_tab == 3:
                         st.caption("這裡只抽今天漲幅與成交金額達門檻、且不在固定族群裡的熱門股，依官方產業歸類。因為只抽熱門股，平均漲幅天生偏高，不能跟固定族群比強弱，也可能與固定族同名；用途是發現今天冒出來的產業與個股。")
                         _sec_table(dynamic_ranked)
                 sector_rank = long5 + short5 + dynamic_ranked
-                sec_opts = [f"👉 {s['族群名稱']} （{s.get('成分股數','')}｜近1日 {s['近1日平均漲跌(%)']:+.2f}% ｜ 近5日 {s['近5日平均漲跌(%)']:+.2f}%）" for s in sector_rank]
-                chosen_sec = sector_rank[sec_opts.index(st.selectbox("🔎 請選擇想展開查看成分股之主流族群：", sec_opts, index=0))]
+                _sec_by_name = {s['族群名稱']: s for s in sector_rank}
+                _picked = st.pills("🔎 點一下族群按鈕，看它的成分股（不用打字、不會跳鍵盤）：", list(_sec_by_name.keys()), default=sector_rank[0]['族群名稱'], selection_mode="single", key="sector_pills")
+                chosen_sec = _sec_by_name.get(_picked) or sector_rank[0]
 
                 st.markdown(f"##### 📋 【{chosen_sec['族群名稱']}】成分股")
                 _stk_cards = ""
