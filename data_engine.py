@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import pandas as pd
 import streamlit as st
 
-ENGINE_VERSION = 7
+ENGINE_VERSION = 8
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -34,7 +34,7 @@ DEFAULT_SECTOR_STOCKS_MAP = {
     "2. CoWoS與先進封裝設備": [["3131", "弘塑", "TPEX"], ["6187", "萬潤", "TPEX"], ["3583", "辛耘", "TWSE"], ["6640", "均華", "TPEX"], ["3680", "家登", "TPEX"], ["2467", "志聖", "TWSE"]],
     "3. 半導體封測": [["3711", "日月光投控", "TWSE"], ["6239", "力成", "TWSE"], ["2449", "京元電子", "TWSE"], ["6257", "矽格", "TWSE"], ["3264", "欣銓", "TPEX"], ["6147", "頎邦", "TPEX"], ["8150", "南茂", "TWSE"]],
     "4. 半導體設備與材料": [["3413", "京鼎", "TWSE"], ["1560", "中砂", "TWSE"], ["6488", "環球晶", "TPEX"], ["5483", "中美晶", "TPEX"], ["3532", "台勝科", "TWSE"], ["4768", "晶呈科技", "TPEX"], ["4772", "台特化", "TPEX"]],
-    "5. 無塵室與廠務工程": [["2404", "漢唐", "TWSE"], ["6139", "亞翔", "TWSE"], ["5536", "聖暉*", "TPEX"], ["6196", "帆宣", "TWSE"], ["6691", "洋基工程", "TWSE"], ["2221", "大甲", "TPEX"]],
+    "5. 無塵室與廠務工程": [["2404", "漢唐", "TWSE"], ["6139", "亞翔", "TWSE"], ["5536", "聖暉*", "TPEX"], ["6196", "帆宣", "TWSE"], ["6691", "洋基工程", "TWSE"], ["2221", "大甲", "TPEX"], ["6199", "天品", "TPEX"]],
     "6. CPO矽光子與光通訊": [["3450", "聯鈞", "TWSE"], ["3363", "上詮", "TPEX"], ["4979", "華星光", "TPEX"], ["3163", "波若威", "TPEX"], ["6442", "光聖", "TWSE"], ["4977", "眾達-KY", "TWSE"], ["3081", "聯亞", "TPEX"]],
     "7. AI散熱與水冷模組": [["3017", "奇鋐", "TWSE"], ["3324", "雙鴻", "TPEX"], ["3653", "健策", "TWSE"], ["2421", "建準", "TWSE"], ["8996", "高力", "TWSE"], ["3483", "力致", "TPEX"]],
     "8. 高階銅箔基板(CCL)與銅箔": [["2383", "台光電", "TWSE"], ["6274", "台燿", "TPEX"], ["6213", "聯茂", "TWSE"], ["8358", "金居", "TPEX"], ["4989", "榮科", "TWSE"]],
@@ -90,7 +90,9 @@ PRECISE_SUBSECTOR_OVERRIDES = {
     "2453": "資訊服務與資安軟體", "5403": "資訊服務與資安軟體", "6148": "資訊服務與資安軟體",
     "2323": "光電與面板顯示", "2409": "光電與面板顯示", "3481": "光電與面板顯示", "6116": "光電與面板顯示",
     "2474": "電腦及週邊設備業", "2353": "電腦及週邊設備業", "2324": "電腦及週邊設備業", "2352": "電腦及週邊設備業",
-    "2466": "電子零組件業"
+    "2466": "電子零組件業",
+    "9933": "建材營造", "9939": "食品工業",
+    "0050": "ETF", "0052": "ETF", "0056": "ETF"
 }
 
 def md_bold_to_html(txt):
@@ -1082,7 +1084,9 @@ def fetch_all_stock_industry_map():
     if fm_data and fm_data.get("data"):
         for it in fm_data["data"]:
             c, cat = str(it.get("stock_id", "")).strip(), str(it.get("industry_category", "")).strip()
-            if re.match(r"^\d{4}$", c) and cat and cat not in ["Index", "ETF", "大盤", "電子工業", "其他"]:
+            if re.match(r"^\d{4}$", c) and cat == "ETF":
+                ind_map.setdefault(c, "ETF")  # ETF 自成一族，不再被丟棄（使用者 2026-12-27 決定）
+            elif re.match(r"^\d{4}$", c) and cat and cat not in ["Index", "大盤", "電子工業", "其他"]:
                 if cat in ["資訊服務業", "數位雲端"]: ind_map[c] = "資訊服務與資安軟體"
                 else: ind_map.setdefault(c, cat)
     for rows in [tw_data, tp_data]:
@@ -1094,6 +1098,8 @@ def fetch_all_stock_industry_map():
                 mapped_cat = TWSE_IND_CODE_MAP.get(raw_ind, raw_ind if not raw_ind.isdigit() else "")
                 if mapped_cat in ["資訊服務業", "數位雲端", "電子商務"]: ind_map[c] = "資訊服務與資安軟體"
                 elif mapped_cat and mapped_cat not in ["電子工業"]: ind_map[c] = mapped_cat
+    # 精準歸屬最後才套用，讓人工指定贏過官方產業別（修 2466 冠西電被光電業蓋掉的問題）
+    ind_map.update(PRECISE_SUBSECTOR_OVERRIDES)
     return ind_map
 
 def _fetch_tpex_daily_rows_fast():
